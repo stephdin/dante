@@ -2,11 +2,11 @@ import { useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
 import {
   EllipsisIcon,
+  FlameIcon,
   ListIcon,
   PencilIcon,
   SettingsIcon,
   SquarePenIcon,
-  Trash2Icon,
   type LucideIcon,
 } from "lucide-react"
 
@@ -51,6 +51,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useScrollEdges } from "@/hooks/use-scroll-edges"
+import { daysAgoOf, groupByDate } from "@/lib/chat-dates"
 import type { ConversationSummary } from "@/lib/api"
 import {
   useConversations,
@@ -161,6 +162,11 @@ function SidebarLink({
 function ChatList() {
   const { data: conversations, isPending, isError } = useConversations()
 
+  // Only the last two weeks; older chats stay on the overview page.
+  const recent = (conversations ?? []).filter(
+    (chat) => daysAgoOf(chat.updatedAt) <= 14
+  )
+
   if (isPending || isError || conversations.length === 0) {
     return (
       <SidebarGroup>
@@ -184,7 +190,18 @@ function ChatList() {
     )
   }
 
-  return groupByDate(conversations).map((group) => (
+  if (recent.length === 0) {
+    return (
+      <SidebarGroup>
+        <SidebarGroupLabel>Chats</SidebarGroupLabel>
+        <p className="px-2 py-1 text-sm text-muted-foreground">
+          Keine Chats der letzten zwei Wochen
+        </p>
+      </SidebarGroup>
+    )
+  }
+
+  return groupByDate(recent).map((group) => (
     <SidebarGroup key={group.label}>
       <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
       <SidebarGroupContent>
@@ -258,7 +275,7 @@ function ChatItem({ chat }: { chat: ConversationSummary }) {
                 variant="destructive"
                 onClick={() => setConfirmDelete(true)}
               >
-                <Trash2Icon /> Löschen
+                <FlameIcon /> Löschen
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -283,30 +300,4 @@ function ChatItem({ chat }: { chat: ConversationSummary }) {
       </AlertDialog>
     </SidebarMenuItem>
   )
-}
-
-const DAY = 24 * 60 * 60 * 1000
-
-// The list arrives newest first, so consecutive runs make up the groups.
-function groupByDate(conversations: ConversationSummary[]) {
-  const startOfToday = new Date().setHours(0, 0, 0, 0)
-  const groups: { label: string; chats: ConversationSummary[] }[] = []
-  for (const chat of conversations) {
-    const daysAgo = Math.ceil(
-      (startOfToday - new Date(chat.updatedAt).getTime()) / DAY
-    )
-    const label = dateLabel(daysAgo)
-    const last = groups.at(-1)
-    if (last?.label === label) last.chats.push(chat)
-    else groups.push({ label, chats: [chat] })
-  }
-  return groups
-}
-
-function dateLabel(daysAgo: number) {
-  if (daysAgo <= 0) return "Heute"
-  if (daysAgo === 1) return "Gestern"
-  if (daysAgo <= 7) return "Letzte 7 Tage"
-  if (daysAgo <= 30) return "Letzte 30 Tage"
-  return "Älter"
 }
