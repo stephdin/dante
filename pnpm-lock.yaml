@@ -102,9 +102,6 @@ importers:
 
   server:
     dependencies:
-      '@ai-sdk/anthropic':
-        specifier: ^4.0.109
-        version: 4.0.109(zod@4.6.7)
       '@ai-sdk/code-mode':
         specifier: ~1.0.139
         version: 1.0.139(ai@7.0.182(zod@4.6.7))(typescript@7.0.2)
@@ -135,12 +132,6 @@ importers:
         version: 7.0.2
 
 packages:
-
-  '@ai-sdk/anthropic@4.0.109':
-    resolution: {integrity: sha512-Eo7z8rek5XOlusYSwh1PSqDBcLQ2pZKboB62eImQ9OIYqzQH8ZI6Dk0PLk+c0mB/bNCNBVtUm4EJykZV4V4EMg==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      zod: ^3.25.76 || ^4.1.8
 
   '@ai-sdk/code-mode@1.0.139':
     resolution: {integrity: sha512-M4kXiNYFvUf2V2KhvZ2B4QSnIBWNKOQ1vzcetoNIrh/nqFUB1uTWkdDidPsnzEaP1J4x19PLcWodcVh8LOtgBA==}
@@ -2595,12 +2586,6 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
-
-  '@ai-sdk/anthropic@4.0.109(zod@4.6.7)':
-    dependencies:
-      '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.84(zod@4.6.7)
-      zod: 4.6.7
 
   '@ai-sdk/code-mode@1.0.139(ai@7.0.182(zod@4.6.7))(typescript@7.0.2)':
     dependencies:

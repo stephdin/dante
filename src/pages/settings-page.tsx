@@ -14,7 +14,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import type { SystemPrompt } from "@/lib/api"
-import { useModels, useModel, useResetModel, useSaveModel } from "@/lib/model"
+import { useModels, useModel, useSaveModel } from "@/lib/model"
 import {
   useResetSystemPrompt,
   useSaveSystemPrompt,
@@ -64,7 +64,6 @@ function ModelSection() {
   const models = useModels()
   const model = useModel()
   const save = useSaveModel()
-  const reset = useResetModel()
   const setting = model.data
   const listed = models.data
 
@@ -83,7 +82,7 @@ function ModelSection() {
         <h2 className="font-medium">Modell</h2>
         <p className="text-sm text-muted-foreground">
           Das Modell für alle Chats. Die Liste lädt der Server vom
-          Model-Endpoint; eine Änderung gilt ab der nächsten Nachricht.
+          llama.cpp-Server; eine Änderung gilt ab der nächsten Nachricht.
         </p>
       </div>
       {model.isError ? (
@@ -100,7 +99,7 @@ function ModelSection() {
             </p>
           ) : !models.isPending && options.length === 0 ? (
             <p className="text-sm text-destructive">
-              Der Model-Endpoint meldet keine Modelle.
+              Der llama.cpp-Server meldet keine Modelle.
             </p>
           ) : null}
           <Select
@@ -147,22 +146,9 @@ function ModelSection() {
               ))}
             </SelectContent>
           </Select>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              disabled={setting.isDefault || save.isPending || reset.isPending}
-              onClick={() => reset.mutate()}
-            >
-              Standard wiederherstellen
-            </Button>
-            <span className="text-sm text-muted-foreground">
-              {save.isError || reset.isError
-                ? "Änderung fehlgeschlagen."
-                : setting.isDefault
-                  ? "Standard aus .env"
-                  : "Eigene Auswahl"}
-            </span>
-          </div>
+          {save.isError && (
+            <p className="text-sm text-destructive">Änderung fehlgeschlagen.</p>
+          )}
         </>
       )}
     </section>

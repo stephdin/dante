@@ -24,7 +24,8 @@ export function useSidebarWidth() {
 }
 
 // Drag handle on the sidebar's right edge. The sidebar sits flush at the left
-// of the viewport, so the pointer's x position is the new width.
+// of the viewport, so the pointer's x position is the new width. Desktop only,
+// and gone while collapsed.
 export function SidebarResizeHandle({
   onWidthChange,
 }: {
@@ -36,7 +37,7 @@ export function SidebarResizeHandle({
       aria-orientation="vertical"
       aria-label="Seitenleiste anpassen"
       title="Ziehen zum Anpassen, Doppelklick zum Zurücksetzen"
-      className="absolute inset-y-0 -right-2 z-20 hidden w-4 cursor-col-resize after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:transition-colors hover:after:bg-sidebar-border md:block"
+      className="absolute inset-y-0 -right-2 z-20 hidden w-4 cursor-col-resize after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:transition-colors hover:after:bg-sidebar-border md:block md:group-data-[collapsible=icon]:hidden"
       onPointerDown={(event) => {
         if (event.button !== 0) return
         event.preventDefault()

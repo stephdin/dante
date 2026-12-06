@@ -30,7 +30,9 @@ export function AppLayout() {
       <AppSidebar onWidthChange={setSidebarWidth} />
       <SidebarInset className="h-svh overflow-hidden">
         <header className="flex h-12 shrink-0 items-center gap-2 px-3">
-          <SidebarTrigger />
+          {/* Opens the mobile sheet. On desktop the sidebar has its own
+              trigger; invisible rather than hidden keeps the title centered. */}
+          <SidebarTrigger className="md:invisible" />
           <h1 className="flex-1 truncate text-center font-medium">
             {handle?.title ?? conversationTitle}
           </h1>

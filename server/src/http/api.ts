@@ -20,12 +20,7 @@ import {
   setSystemPrompt,
   systemPrompt,
 } from "../agent/system-prompt.ts"
-import {
-  listModels,
-  modelSetting,
-  resetModelSetting,
-  setModelSetting,
-} from "../agent/model.ts"
+import { listModels, modelSetting, setModelSetting } from "../agent/model.ts"
 import type { EventBus } from "../events/bus.ts"
 import type { Runs } from "../runs/runs.ts"
 import type {
@@ -148,13 +143,6 @@ export function createApi(deps: {
   // The list is proxied from the configured endpoint: the browser would hit
   // CORS walls, and the API key stays on the server.
   app.get("/models", async (c) => {
-    // Anthropic authenticates differently; listing stays openai-compatible only.
-    if (process.env.DANTE_MODEL_TYPE === "anthropic") {
-      return c.json(
-        { error: "listing models needs an openai-compatible endpoint" },
-        501
-      )
-    }
     try {
       return c.json(await listModels())
     } catch (error) {
@@ -171,11 +159,6 @@ export function createApi(deps: {
       return c.json({ error: "id required" }, 400)
     }
     setModelSetting(store, id.trim())
-    return c.json(modelSetting(store))
-  })
-
-  app.delete("/settings/model", (c) => {
-    resetModelSetting(store)
     return c.json(modelSetting(store))
   })
 

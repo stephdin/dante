@@ -31,7 +31,6 @@ import {
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -42,9 +41,15 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSkeleton,
+  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar"
 import { Spinner } from "@/components/ui/spinner"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useScrollEdges } from "@/hooks/use-scroll-edges"
 import type { ConversationSummary } from "@/lib/api"
 import {
@@ -60,56 +65,70 @@ export function AppSidebar({
 }) {
   const scrollRef = useScrollEdges<HTMLDivElement>()
 
-  // Header and footer stay put; only the chat list scrolls.
+  // Collapsed, the sidebar shrinks to a column of icons that blends into the
+  // page: no border, no sidebar background and no title or chat list.
   return (
-    <Sidebar>
+    <Sidebar
+      collapsible="icon"
+      className="group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:*:data-[slot=sidebar-inner]:bg-background"
+    >
       <SidebarHeader>
-        <span className="px-2 pt-1 pb-3 text-lg font-semibold">Dante</span>
+        <div className="flex items-center justify-between pb-2">
+          <span className="px-2 text-lg font-semibold group-data-[collapsible=icon]:hidden">
+            Dante
+          </span>
+          <SidebarToggle />
+        </div>
         <SidebarMenu>
-          <NavItem to="/new" icon={SquarePenIcon}>
-            Neuer Chat
-          </NavItem>
-          <NavItem to="/chats" icon={ListIcon}>
-            Chat-Übersicht
-          </NavItem>
+          <NavItem to="/new" icon={SquarePenIcon} label="Neuer Chat" />
+          <NavItem to="/chats" icon={ListIcon} label="Chat-Übersicht" />
+          <NavItem to="/settings" icon={SettingsIcon} label="Einstellungen" />
         </SidebarMenu>
       </SidebarHeader>
 
-      {/* Fade only the edges that can still be scrolled. */}
+      {/* Only the chat list scrolls. Fade just the edges that still can. */}
       <SidebarContent
         ref={scrollRef}
-        className="scroll-fade-y data-[at-bottom=true]:[--scroll-fade-b:0px] data-[at-top=true]:[--scroll-fade-t:0px]"
+        className="scroll-fade-y group-data-[collapsible=icon]:hidden data-[at-bottom=true]:[--scroll-fade-b:0px] data-[at-top=true]:[--scroll-fade-t:0px]"
       >
         <ChatList />
       </SidebarContent>
-
-      <SidebarFooter>
-        <SidebarMenu>
-          <NavItem to="/settings" icon={SettingsIcon}>
-            Einstellungen
-          </NavItem>
-        </SidebarMenu>
-      </SidebarFooter>
 
       <SidebarResizeHandle onWidthChange={onWidthChange} />
     </Sidebar>
   )
 }
 
+// Sized like the nav buttons, so it lines up with their icons when collapsed.
+// Its tooltip, like theirs, only shows then, when the label is gone.
+function SidebarToggle() {
+  const { state, isMobile } = useSidebar()
+  const collapsed = state === "collapsed" && !isMobile
+
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<SidebarTrigger className="size-8" />} />
+      <TooltipContent side="right" hidden={!collapsed}>
+        Seitenleiste einblenden
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 function NavItem({
   to,
   icon: Icon,
-  children,
+  label,
 }: {
   to: string
   icon: LucideIcon
-  children: React.ReactNode
+  label: string
 }) {
   return (
     <SidebarMenuItem>
-      <SidebarLink to={to}>
+      <SidebarLink to={to} tooltip={label}>
         <Icon />
-        <span>{children}</span>
+        <span>{label}</span>
       </SidebarLink>
     </SidebarMenuItem>
   )
@@ -118,9 +137,11 @@ function NavItem({
 // Highlights the current page and closes the sidebar on mobile when clicked.
 function SidebarLink({
   to,
+  tooltip,
   children,
 }: {
   to: string
+  tooltip?: string
   children: React.ReactNode
 }) {
   const { pathname } = useLocation()
@@ -129,6 +150,7 @@ function SidebarLink({
   return (
     <SidebarMenuButton
       isActive={pathname === to}
+      tooltip={tooltip}
       render={<Link to={to} onClick={() => setOpenMobile(false)} />}
     >
       {children}

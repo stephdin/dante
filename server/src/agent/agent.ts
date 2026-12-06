@@ -1,4 +1,3 @@
-import { createAnthropic } from "@ai-sdk/anthropic"
 import { DIRECT_TOOL_CALL } from "@ai-sdk/code-mode"
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
 import {
@@ -14,18 +13,15 @@ import {
 import { connectMcp } from "./mcp.ts"
 import { CODE_MODE } from "./tools/builtin-tools.ts"
 
-// The model id is configurable in the settings (see agent/model.ts); the
-// provider settings stay in env vars.
+// The model id is picked in the settings (see agent/model.ts); the llama.cpp
+// endpoint stays in env vars.
 function createModel(modelId: string): LanguageModel {
-  const { DANTE_MODEL_TYPE, DANTE_MODEL_URL, DANTE_MODEL_API_KEY } = process.env
-  if (!DANTE_MODEL_URL || !modelId) {
-    throw new Error("DANTE_MODEL_URL and a model id must be set")
+  const { DANTE_MODEL_URL, DANTE_MODEL_API_KEY } = process.env
+  if (!DANTE_MODEL_URL) {
+    throw new Error("DANTE_MODEL_URL must be set")
   }
-  if (DANTE_MODEL_TYPE === "anthropic") {
-    return createAnthropic({
-      baseURL: DANTE_MODEL_URL,
-      apiKey: DANTE_MODEL_API_KEY,
-    })(modelId)
+  if (!modelId) {
+    throw new Error("no model selected; pick one in the settings")
   }
   return createOpenAICompatible({
     name: "dante",
@@ -110,8 +106,8 @@ export async function generateTitle(prompt: string, modelId: string) {
     prompt: titleRequest(prompt.slice(0, 2000)),
     maxOutputTokens: 40,
     temperature: 0.2,
-    // Reasoning models would spend the whole budget thinking. llama.cpp
-    // passes this to the chat template; other servers ignore it.
+    // Reasoning models would spend the whole budget thinking; llama.cpp
+    // passes this to the chat template.
     providerOptions: {
       dante: { chat_template_kwargs: { enable_thinking: false } },
     },

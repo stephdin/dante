@@ -12,7 +12,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.109",
     "@ai-sdk/code-mode": "~1.0.139",
     "@ai-sdk/mcp": "^2.0.105",
     "@ai-sdk/openai-compatible": "^3.0.95",

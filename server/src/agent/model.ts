@@ -1,32 +1,19 @@
 import type { SettingsStore } from "../store/store.ts"
 
-/**
- * The model choice lives in the settings store; the env var DANTE_MODEL_ID
- * is the default it falls back to.
- */
+/** The model picked in the settings; empty until one is chosen. */
 
 const MODEL_KEY = "model"
 
 export type ModelSetting = {
   id: string
-  /** The env default, so the UI can offer a reset. */
-  defaultId: string
-  /** True while the user never changed it, so it follows the default. */
-  isDefault: boolean
 }
 
 export function modelSetting(store: SettingsStore): ModelSetting {
-  const saved = store.setting(MODEL_KEY)
-  const defaultId = process.env.DANTE_MODEL_ID ?? ""
-  return { id: saved ?? defaultId, defaultId, isDefault: saved === undefined }
+  return { id: store.setting(MODEL_KEY) ?? "" }
 }
 
 export function setModelSetting(store: SettingsStore, id: string) {
   store.setSetting(MODEL_KEY, id)
-}
-
-export function resetModelSetting(store: SettingsStore) {
-  store.deleteSetting(MODEL_KEY)
 }
 
 // ── Model listing ────────────────────────────────────────────────────────
@@ -64,7 +51,7 @@ export async function listModels(): Promise<ModelInfo[]> {
     .filter((model): model is ModelInfo => model !== undefined)
 }
 
-/** Tolerant: OpenAI-compatible servers differ in what they add to a model. */
+/** Tolerant: not every llama.cpp response adds the same fields. */
 function toModelInfo(entry: unknown): ModelInfo | undefined {
   if (typeof entry !== "object" || entry === null) return undefined
   const { id, aliases, status, architecture } = entry as {
@@ -77,7 +64,7 @@ function toModelInfo(entry: unknown): ModelInfo | undefined {
   const modalities = architecture?.input_modalities
   return {
     id,
-    // llama.cpp sends friendly names in aliases; other servers may not.
+    // llama.cpp sends friendly names in aliases.
     name:
       Array.isArray(aliases) && typeof aliases[0] === "string"
         ? aliases[0]

@@ -116,10 +116,6 @@ export async function listModels(): Promise<ModelInfo[]> {
 
 export type ModelSetting = {
   id: string
-  /** The default from DANTE_MODEL_ID, so the UI can offer a reset. */
-  defaultId: string
-  /** True while the user never changed it, so it follows the default. */
-  isDefault: boolean
 }
 
 const modelPath = "/settings/model"
@@ -135,8 +131,4 @@ export async function saveModel(id: string): Promise<ModelSetting> {
     body: JSON.stringify({ id }),
   })
   return response.json()
-}
-
-export async function resetModel(): Promise<ModelSetting> {
-  return (await request(modelPath, { method: "DELETE" })).json()
 }

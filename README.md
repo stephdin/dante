@@ -4,7 +4,7 @@ Dante is a chat interface for local and remote LLMs, focused on an elegant, dist
 
 ## Features
 
-- **OpenAI-compatible and Anthropic models** — point Dante at any OpenAI-compatible endpoint (e.g. OpenCode Go) or an Anthropic-style API.
+- **llama.cpp models** — point Dante at a llama.cpp server in router mode and pick a model in the settings.
 - **Streaming + reasoning** — answers stream token by token, with the model's thinking shown in a collapsible block.
 - **Runs live on the server** — a reply keeps generating when you reload or navigate away, and you can stop it at any time. Partial answers are saved after every step.
 - **Synced across devices** — every open tab or device gets live updates over Server-Sent Events, including replies that were started elsewhere.
@@ -14,12 +14,12 @@ Dante is a chat interface for local and remote LLMs, focused on an elegant, dist
 
 ## Status
 
-Dante is an early prototype. The model is configured through environment variables, and the settings page is still a mock.
+Dante is an early prototype. The llama.cpp endpoint is configured through environment variables.
 
 ## Tech stack
 
 - **Frontend:** React 19, Vite, shadcn/ui on Base UI, Tailwind CSS 4, Vercel AI SDK (`@ai-sdk/react`), TanStack Query, React Router
-- **Backend:** Node.js 24, Hono, Vercel AI SDK (`ai`, `@ai-sdk/openai-compatible`, `@ai-sdk/anthropic`)
+- **Backend:** Node.js 24, Hono, Vercel AI SDK (`ai`, `@ai-sdk/openai-compatible`)
 - **Database:** SQLite via the built-in `node:sqlite` (`server/dante.db`, created on first run)
 
 ## Getting started
@@ -43,15 +43,13 @@ Without Task, run `pnpm install`, copy `server/.env.example` to `server/.env`, a
 
 The server reads `server/.env`:
 
-| Variable              | Description                                                           |
-| --------------------- | --------------------------------------------------------------------- |
-| `PORT`                | Server port (default: `3000`)                                         |
-| `DANTE_DB_PATH`       | SQLite database file (default: `dante.db`)                            |
-| `DANTE_MODEL_TYPE`    | `openai-compatible` (default) or `anthropic`                          |
-| `DANTE_MODEL_URL`     | Base URL of the model API, e.g. `https://opencode.ai/zen/go/v1`       |
-| `DANTE_MODEL_ID`      | Default model, e.g. `deepseek-v4-flash`; pick another in the settings |
-| `DANTE_MODEL_API_KEY` | API key for the model provider                                        |
-| `DANTE_API_TOKEN`     | Bearer token for `/api/*` routes; leave empty to disable auth         |
+| Variable              | Description                                                       |
+| --------------------- | ----------------------------------------------------------------- |
+| `PORT`                | Server port (default: `3000`)                                     |
+| `DANTE_DB_PATH`       | SQLite database file (default: `dante.db`)                        |
+| `DANTE_MODEL_URL`     | Base URL of the llama.cpp server, e.g. `http://localhost:9931/v1` |
+| `DANTE_MODEL_API_KEY` | API key for the llama.cpp server, if it requires one              |
+| `DANTE_API_TOKEN`     | Bearer token for `/api/*` routes; leave empty to disable auth     |
 
 > The web app doesn't send a token yet, so keep `DANTE_API_TOKEN` empty for now.
 
