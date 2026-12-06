@@ -109,7 +109,7 @@ function UserMessage({
     <Message align="end">
       <MessageContent>
         <Bubble align="end" variant="muted">
-          <BubbleContent>{text}</BubbleContent>
+          <BubbleContent className="text-base">{text}</BubbleContent>
         </Bubble>
         <UserActions text={text} onEdit={() => onEdit(text)} />
       </MessageContent>

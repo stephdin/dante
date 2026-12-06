@@ -26,6 +26,7 @@ export function Markdown({
 }) {
   return (
     <Streamdown
+      className="text-base leading-relaxed"
       mode={streaming ? "streaming" : "static"}
       animated
       isAnimating={streaming}

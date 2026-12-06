@@ -99,3 +99,44 @@ export async function saveSystemPrompt(prompt: string): Promise<SystemPrompt> {
 export async function resetSystemPrompt(): Promise<SystemPrompt> {
   return (await request(systemPromptPath, { method: "DELETE" })).json()
 }
+
+export type ModelInfo = {
+  id: string
+  /** Friendly name, e.g. llama.cpp sends aliases. Empty when there is none. */
+  name: string
+  /** Configured context window in tokens, null when the endpoint does not say. */
+  contextLength: number | null
+  /** Whether the model accepts images. */
+  vision: boolean
+}
+
+export async function listModels(): Promise<ModelInfo[]> {
+  return (await request("/models")).json()
+}
+
+export type ModelSetting = {
+  id: string
+  /** The default from DANTE_MODEL_ID, so the UI can offer a reset. */
+  defaultId: string
+  /** True while the user never changed it, so it follows the default. */
+  isDefault: boolean
+}
+
+const modelPath = "/settings/model"
+
+export async function getModel(): Promise<ModelSetting> {
+  return (await request(modelPath)).json()
+}
+
+export async function saveModel(id: string): Promise<ModelSetting> {
+  const response = await request(modelPath, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+  })
+  return response.json()
+}
+
+export async function resetModel(): Promise<ModelSetting> {
+  return (await request(modelPath, { method: "DELETE" })).json()
+}

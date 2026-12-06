@@ -43,15 +43,15 @@ Without Task, run `pnpm install`, copy `server/.env.example` to `server/.env`, a
 
 The server reads `server/.env`:
 
-| Variable              | Description                                                     |
-| --------------------- | --------------------------------------------------------------- |
-| `PORT`                | Server port (default: `3000`)                                   |
-| `DANTE_DB_PATH`       | SQLite database file (default: `dante.db`)                      |
-| `DANTE_MODEL_TYPE`    | `openai-compatible` (default) or `anthropic`                    |
-| `DANTE_MODEL_URL`     | Base URL of the model API, e.g. `https://opencode.ai/zen/go/v1` |
-| `DANTE_MODEL_ID`      | Model to use, e.g. `deepseek-v4-flash`                          |
-| `DANTE_MODEL_API_KEY` | API key for the model provider                                  |
-| `DANTE_API_TOKEN`     | Bearer token for `/api/*` routes; leave empty to disable auth   |
+| Variable              | Description                                                           |
+| --------------------- | --------------------------------------------------------------------- |
+| `PORT`                | Server port (default: `3000`)                                         |
+| `DANTE_DB_PATH`       | SQLite database file (default: `dante.db`)                            |
+| `DANTE_MODEL_TYPE`    | `openai-compatible` (default) or `anthropic`                          |
+| `DANTE_MODEL_URL`     | Base URL of the model API, e.g. `https://opencode.ai/zen/go/v1`       |
+| `DANTE_MODEL_ID`      | Default model, e.g. `deepseek-v4-flash`; pick another in the settings |
+| `DANTE_MODEL_API_KEY` | API key for the model provider                                        |
+| `DANTE_API_TOKEN`     | Bearer token for `/api/*` routes; leave empty to disable auth         |
 
 > The web app doesn't send a token yet, so keep `DANTE_API_TOKEN` empty for now.
 

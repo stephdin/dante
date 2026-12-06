@@ -14,28 +14,24 @@ import {
 import { connectMcp } from "./mcp.ts"
 import { CODE_MODE } from "./tools/builtin-tools.ts"
 
-// Configured through env vars for now; this moves into the settings later.
-function createModel(): LanguageModel {
-  const {
-    DANTE_MODEL_TYPE,
-    DANTE_MODEL_URL,
-    DANTE_MODEL_ID,
-    DANTE_MODEL_API_KEY,
-  } = process.env
-  if (!DANTE_MODEL_URL || !DANTE_MODEL_ID) {
-    throw new Error("DANTE_MODEL_URL and DANTE_MODEL_ID must be set")
+// The model id is configurable in the settings (see agent/model.ts); the
+// provider settings stay in env vars.
+function createModel(modelId: string): LanguageModel {
+  const { DANTE_MODEL_TYPE, DANTE_MODEL_URL, DANTE_MODEL_API_KEY } = process.env
+  if (!DANTE_MODEL_URL || !modelId) {
+    throw new Error("DANTE_MODEL_URL and a model id must be set")
   }
   if (DANTE_MODEL_TYPE === "anthropic") {
     return createAnthropic({
       baseURL: DANTE_MODEL_URL,
       apiKey: DANTE_MODEL_API_KEY,
-    })(DANTE_MODEL_ID)
+    })(modelId)
   }
   return createOpenAICompatible({
     name: "dante",
     baseURL: DANTE_MODEL_URL,
     apiKey: DANTE_MODEL_API_KEY,
-  })(DANTE_MODEL_ID)
+  })(modelId)
 }
 
 /** Runs a turn for a conversation; index.ts adds the built-in tools. */
@@ -43,7 +39,7 @@ export type Agent = (
   conversation: { id: string; messages: UIMessage[] },
   abortSignal: AbortSignal
 ) => ReturnType<typeof streamAgent>
-export type TitleGenerator = typeof generateTitle
+export type TitleGenerator = (prompt: string) => Promise<string | undefined>
 
 /**
  * One agent turn: the AI SDK runs the tool loop until the model is done.
@@ -52,6 +48,7 @@ export type TitleGenerator = typeof generateTitle
 export async function streamAgent(
   messages: UIMessage[],
   abortSignal: AbortSignal,
+  modelId: string,
   builtinTools: ToolSet = {},
   systemPrompt = ""
 ) {
@@ -60,7 +57,7 @@ export async function streamAgent(
     // Built-in tools win if an MCP server uses the same name.
     const tools = { ...mcp.tools, ...builtinTools }
     const result = streamText({
-      model: createModel(),
+      model: createModel(modelId),
       // An empty prompt means none at all, not an empty system message.
       instructions: systemPrompt.trim() || undefined,
       messages: await convertToModelMessages(messages),
@@ -106,9 +103,9 @@ const titleRequest = (message: string) =>
   `<message>\n${message}\n</message>`
 
 /** Summarizes the first prompt as a title. Undefined if the model gives nothing. */
-export async function generateTitle(prompt: string) {
+export async function generateTitle(prompt: string, modelId: string) {
   const { text } = await generateText({
-    model: createModel(),
+    model: createModel(modelId),
     instructions: TITLE_SYSTEM,
     prompt: titleRequest(prompt.slice(0, 2000)),
     maxOutputTokens: 40,

@@ -36,7 +36,7 @@ export function PromptInput({
         submit()
       }}
     >
-      <InputGroup>
+      <InputGroup className="shadow-sm">
         <InputGroupTextarea
           ref={ref}
           value={value}
@@ -52,14 +52,14 @@ export function PromptInput({
             }
           }}
           placeholder="Nachricht schreiben…"
-          className="p-3"
+          className="max-h-40 scrollbar-thin scrollbar-gutter-stable overflow-y-auto p-3 md:text-base"
         />
-        <InputGroupAddon align="block-end">
+        <InputGroupAddon align="block-end" className="px-3">
           {busy ? (
             <InputGroupButton
               size="icon-sm"
               variant="default"
-              className="ml-auto rounded-full"
+              className="ml-auto rounded-full shadow-sm"
               aria-label="Stoppen"
               onClick={onStop}
             >
@@ -70,7 +70,7 @@ export function PromptInput({
               type="submit"
               size="icon-sm"
               variant="default"
-              className="ml-auto rounded-full"
+              className="ml-auto rounded-full shadow-sm"
               aria-label="Senden"
               disabled={!value.trim()}
             >

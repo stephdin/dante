@@ -2,6 +2,7 @@ import { serve } from "@hono/node-server"
 import { serveStatic } from "@hono/node-server/serve-static"
 import { Hono } from "hono"
 import { generateTitle, streamAgent } from "./agent/agent.ts"
+import { modelSetting } from "./agent/model.ts"
 import { systemPrompt } from "./agent/system-prompt.ts"
 import { createBuiltinTools } from "./agent/tools/builtin-tools.ts"
 import { createEventBus } from "./events/bus.ts"
@@ -19,10 +20,11 @@ const runs = createRuns({
     streamAgent(
       messages,
       abortSignal,
+      modelSetting(store).id,
       createBuiltinTools(store.toolStates(), { store, conversationId: id }),
       systemPrompt(store).prompt
     ),
-  generateTitle,
+  generateTitle: (prompt) => generateTitle(prompt, modelSetting(store).id),
 })
 const app = new Hono().route(
   "/",
