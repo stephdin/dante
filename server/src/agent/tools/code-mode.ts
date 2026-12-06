@@ -20,6 +20,10 @@ const NOTHING_RETURNED = {
     "output is discarded. Run it again and end it with `return <result>`.",
 }
 
+const SEE_DIRECT_TOOLS =
+  "The tools below are the same as your direct tools; their direct " +
+  "definitions say what each one does."
+
 /**
  * Code mode as the AI SDK ships it, with the return rule spelled out and a
  * hint instead of null when a program returns nothing.
@@ -28,16 +32,35 @@ export function codeModeTool() {
   return toolCaller(withReturnHint(createCodeModeTool({})), {
     type: "local",
     // The AI SDK binds the run's other tools here, see agent.ts.
-    bind: (tools: ToolSet) => withReturnHint(createCodeModeTool(tools)),
+    bind: (tools: ToolSet) =>
+      withReturnHint(createCodeModeTool(signaturesOnly(tools)), SEE_DIRECT_TOOLS),
   })
 }
 
-function withReturnHint(tool: CodeModeTool): CodeModeTool {
+/**
+ * Every tool code mode can call is also a direct tool (see agent.ts), so
+ * the model already has their descriptions. Code mode lists each tool with
+ * its description, which would send them all twice; without description
+ * and title it lists just the signatures and parameter comments. Saves
+ * about 1,500 tokens with all built-in tools on.
+ */
+function signaturesOnly(tools: ToolSet): ToolSet {
+  return Object.fromEntries(
+    Object.entries(tools).map(([name, tool]) => [
+      name,
+      { ...tool, description: undefined, title: undefined },
+    ])
+  ) as ToolSet
+}
+
+function withReturnHint(tool: CodeModeTool, note?: string): CodeModeTool {
   const execute = tool.execute
   if (!execute) return tool
   return {
     ...tool,
-    description: `${tool.description}\n\n${RETURN_RULE}`,
+    description: [tool.description, note, RETURN_RULE]
+      .filter(Boolean)
+      .join("\n\n"),
     execute: async (input, options) => {
       const result: unknown = await execute(input, options)
       return result ?? NOTHING_RETURNED

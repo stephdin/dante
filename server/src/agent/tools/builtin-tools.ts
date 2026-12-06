@@ -4,6 +4,7 @@ import { codeModeTool } from "./code-mode.ts"
 import { datetimeTool } from "./datetime.ts"
 import { searchChatsTool } from "./search-chats.ts"
 import { tagesschauTools } from "./tagesschau.ts"
+import { weatherTools } from "./weather.ts"
 import { wikiTools } from "./wiki.ts"
 
 /** Tool name of code mode, which runs model-written code that calls the other tools. */
@@ -67,6 +68,17 @@ export const builtinTools: BuiltinTool[] = [
     // Off until chosen, since it sends requests to an outside service.
     enabledByDefault: false,
     create: wikiTools,
+  },
+  {
+    id: "weather",
+    label: "Wetter",
+    description:
+      "Das Modell kann aktuelles Wetter und Vorhersagen für jeden Ort " +
+      "abrufen (Open-Meteo), in Deutschland auch die amtlichen " +
+      "Unwetterwarnungen des DWD (Bright Sky).",
+    // Off until chosen, since it sends requests to an outside service.
+    enabledByDefault: false,
+    create: weatherTools,
   },
   {
     id: CODE_MODE,

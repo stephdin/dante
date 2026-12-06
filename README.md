@@ -50,6 +50,7 @@ The server reads `server/.env`:
 | `DANTE_MODEL_URL`     | Base URL of the llama.cpp server, e.g. `http://localhost:9931/v1` |
 | `DANTE_MODEL_API_KEY` | API key for the llama.cpp server, if it requires one              |
 | `DANTE_API_TOKEN`     | Bearer token for `/api/*` routes; leave empty to disable auth     |
+| `DANTE_LOG_PROMPTS`   | Set to any value to print every request to the model to the log  |
 
 > The web app doesn't send a token yet, so keep `DANTE_API_TOKEN` empty for now.
 
