@@ -4,6 +4,7 @@ import { codeModeTool } from "./code-mode.ts"
 import { datetimeTool } from "./datetime.ts"
 import { searchChatsTool } from "./search-chats.ts"
 import { tagesschauTools } from "./tagesschau.ts"
+import { wikiTools } from "./wiki.ts"
 
 /** Tool name of code mode, which runs model-written code that calls the other tools. */
 export const CODE_MODE = "code_mode"
@@ -57,6 +58,17 @@ export const builtinTools: BuiltinTool[] = [
     create: tagesschauTools,
   },
   {
+    id: "wiki",
+    label: "Wikipedia",
+    description:
+      "Das Modell kann in der deutschen oder englischen Wikipedia suchen " +
+      "und Artikel lesen (Zusammenfassung oder Volltext), um Fakten zu " +
+      "belegen.",
+    // Off until chosen, since it sends requests to an outside service.
+    enabledByDefault: false,
+    create: wikiTools,
+  },
+  {
     id: CODE_MODE,
     label: "Code-Modus",
     description:
@@ -101,23 +113,6 @@ export const builtinTools: BuiltinTool[] = [
   //   enabledByDefault: false,
   //   create: () => ({ read_url: readUrlTool() }),
   // },
-
-  // IDEA: Grounding through Wikipedia, so the model stops guessing facts.
-  // Free REST API, no key:
-  // de.wikipedia.org/api/rest_v1/page/summary/<title> plus a search
-  // endpoint. Reuse the cache and rate-limit pattern from tagesschau.ts.
-  // Sends requests to an outside service, so off by default. Would live in
-  // tools/wiki.ts. Input: { query: string } to search, then { title: string }
-  // for the summary.
-  // {
-  //   id: "wiki",
-  //   label: "Wikipedia (IDEA)",
-  //   description:
-  //     "Das Modell kann auf Wikipedia suchen und die Zusammenfassung " +
-  //     "eines Artikels lesen, um Fakten zu belegen.",
-  //   enabledByDefault: false,
-  //   create: () => ({ wiki: wikiTool() }),
-  // }
 ]
 
 /** Every built-in tool with its setting; `states` holds the saved ones. */
