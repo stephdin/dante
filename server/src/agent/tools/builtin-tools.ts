@@ -30,6 +30,9 @@ export type BuiltinTool = {
  */
 export const builtinTools: BuiltinTool[] = [
   {
+    // IDEA: accept an optional `timezone` param ("what time is it in Tokyo")
+    // so the model doesn't need code mode for it; catch the RangeError that
+    // Intl throws for invalid zone names.
     id: "datetime",
     label: "Datum & Uhrzeit",
     description: "Das Modell kann das aktuelle Datum und die Uhrzeit abfragen.",
@@ -63,6 +66,58 @@ export const builtinTools: BuiltinTool[] = [
     // agent.ts lets it call every other tool of the run.
     create: () => ({ [CODE_MODE]: codeModeTool() }),
   },
+
+  // ── Ideas ─────────────────────────────────────────────────────────────
+  // Not implemented yet; uncomment and build out when picked up.
+
+  // IDEA: Persistent notes about the user, saved in the SettingsStore and
+  // injected into the system prompt on every run. Complements search_chats:
+  // search finds what was said, notes keep what matters ("user is
+  // vegetarian", "project is called X"). Local only, so on by default.
+  // Input: { text: string }, with list and delete as actions. Would live in
+  // tools/remember.ts.
+  // {
+  //   id: "remember",
+  //   label: "Notizen (IDEA)",
+  //   description:
+  //     "Das Modell kann sich Notizen über den User merken, zum Beispiel " +
+  //     "Vorlieben oder laufende Projekte, und sie in künftigen Chats " +
+  //     "wieder abrufen.",
+  //   enabledByDefault: true,
+  //   create: (context) => ({ remember: rememberTool(context) }),
+  // },
+
+  // IDEA: Read a link the user pastes. Fetch the URL (http/https only),
+  // strip HTML to plain text — the plainText helper in tagesschau.ts is the
+  // starting point — and truncate to a few thousand characters. Sends
+  // requests to an outside service, so off by default like tagesschau.
+  // Input: { url: string }. Would live in tools/read-url.ts.
+  // {
+  //   id: "read_url",
+  //   label: "Link lesen (IDEA)",
+  //   description:
+  //     "Das Modell kann eine Webseite abrufen und ihren Text lesen, wenn " +
+  //     "der User einen Link schickt.",
+  //   enabledByDefault: false,
+  //   create: () => ({ read_url: readUrlTool() }),
+  // },
+
+  // IDEA: Grounding through Wikipedia, so the model stops guessing facts.
+  // Free REST API, no key:
+  // de.wikipedia.org/api/rest_v1/page/summary/<title> plus a search
+  // endpoint. Reuse the cache and rate-limit pattern from tagesschau.ts.
+  // Sends requests to an outside service, so off by default. Would live in
+  // tools/wiki.ts. Input: { query: string } to search, then { title: string }
+  // for the summary.
+  // {
+  //   id: "wiki",
+  //   label: "Wikipedia (IDEA)",
+  //   description:
+  //     "Das Modell kann auf Wikipedia suchen und die Zusammenfassung " +
+  //     "eines Artikels lesen, um Fakten zu belegen.",
+  //   enabledByDefault: false,
+  //   create: () => ({ wiki: wikiTool() }),
+  // }
 ]
 
 /** Every built-in tool with its setting; `states` holds the saved ones. */
