@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { Hono } from "hono"
 import type { Agent } from "../agent/agent.ts"
 import type { Config } from "../config.ts"
 import { createEventBus } from "../events.ts"
@@ -29,12 +30,15 @@ function setup(overrides: Partial<Config> = {}) {
   const store = createStore(":memory:")
   const events = createEventBus()
   const runs = createRuns({ store, events, agent: unusedAgent })
-  const app = createApp({
-    config: { ...config, ...overrides },
-    store,
-    events,
-    runs,
-  })
+  const app = new Hono().route(
+    "/api",
+    createApp({
+      config: { ...config, ...overrides },
+      store,
+      events,
+      runs,
+    })
+  )
   return { store, app }
 }
 

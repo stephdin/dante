@@ -21,7 +21,7 @@ export function createApp({
   events: EventBus
   runs: Runs
 }) {
-  const app = new Hono().basePath("/api")
+  const app = new Hono()
 
   app.use(logger())
 

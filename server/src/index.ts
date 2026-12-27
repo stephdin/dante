@@ -1,5 +1,6 @@
 import { serve } from "@hono/node-server"
 import { serveStatic } from "@hono/node-server/serve-static"
+import { Hono } from "hono"
 import { createAgent } from "./agent/agent.ts"
 import { readConfig } from "./config.ts"
 import { createEventBus } from "./events.ts"
@@ -12,7 +13,7 @@ const store = createStore(config.databasePath)
 const events = createEventBus()
 const agent = createAgent({ config, store })
 const runs = createRuns({ store, events, agent })
-const app = createApp({ config, store, events, runs })
+const app = new Hono()
 
 // In production (Docker) the server also serves the built web app. Unknown
 // non-API paths get index.html so client-side routes survive a reload.
@@ -25,6 +26,8 @@ if (staticDir) {
       : serveStatic({ root: staticDir, path: "index.html" })(c, next)
   )
 }
+
+app.route("/api", createApp({ config, store, events, runs }))
 
 const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
   console.log(`Dante server listening on http://localhost:${info.port}`)
