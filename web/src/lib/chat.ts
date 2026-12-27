@@ -11,17 +11,25 @@ const transport = new DefaultChatTransport<UIMessage>({
   }),
 })
 
-// One Chat per conversation, kept for the lifetime of the page, so that
-// navigating away and back (or from /new to /conversation/:id) keeps the
-// messages and any running stream.
+const MAX_CACHED_CHATS = 20
+
+// One Chat per conversation, kept while the tab lives, so that navigating
+// away and back (or from /new to /conversation/:id) keeps the messages and
+// any running stream. Inactive chats are capped so the map cannot grow
+// forever.
 const chats = new Map<string, Chat<UIMessage>>()
 
 export function getChat(id: string) {
   let chat = chats.get(id)
-  if (!chat) {
-    chat = new Chat({ id, transport })
+  if (chat) {
+    // Refresh its place so the least recently used inactive chat goes first.
+    chats.delete(id)
     chats.set(id, chat)
+    return chat
   }
+  chat = new Chat({ id, transport })
+  chats.set(id, chat)
+  evictInactiveChats()
   return chat
 }
 
@@ -35,8 +43,10 @@ export function forgetChat(id: string) {
  * chat no longer exists (for example after it was deleted in another tab).
  */
 export async function loadChat(id: string) {
+  const isNew = !chats.has(id)
   const chat = getChat(id)
-  return (await syncChat(chat)) ? chat : undefined
+  if (isNew && !(await syncChat(chat))) return undefined
+  return chat
 }
 
 export function syncChatById(id: string) {
@@ -63,4 +73,14 @@ async function syncChat(chat: Chat<UIMessage>) {
   chat.messages = conversation.messages
   if (conversation.running) void chat.resumeStream()
   return true
+}
+
+function evictInactiveChats() {
+  const inactive = [...chats].filter(
+    ([, chat]) => chat.status !== "submitted" && chat.status !== "streaming"
+  )
+  while (chats.size > MAX_CACHED_CHATS && inactive.length > 0) {
+    const [id] = inactive.shift()!
+    chats.delete(id)
+  }
 }

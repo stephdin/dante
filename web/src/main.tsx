@@ -5,14 +5,29 @@ import { createBrowserRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 
 import "./index.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { connectServerEvents } from "@/lib/conversations"
+import { refetchConversations } from "@/chats/queries"
+import { ThemeProvider } from "@/layout/theme"
+import { syncAllChats, syncChatById } from "@/lib/chat"
 import { queryClient } from "@/lib/query-client"
+import { connectServerEvents } from "@/lib/server-events"
 import { routes } from "@/routes"
+import { TooltipProvider } from "@/ui/tooltip"
 
 const router = createBrowserRouter(routes)
-connectServerEvents()
+connectServerEvents({
+  onOpen: () => {
+    refetchConversations()
+    syncAllChats()
+  },
+  onEvent: (event) => {
+    if (event.type === "chats-changed") {
+      refetchConversations()
+      syncAllChats()
+    } else {
+      syncChatById(event.chatId)
+    }
+  },
+})
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -1,11 +1,11 @@
 import { Navigate, type RouteObject } from "react-router"
 
-import { AppLayout, type RouteHandle } from "@/components/app-layout"
+import { ConversationPage } from "@/chat/page"
+import { NewConversationPage } from "@/chat/new-page"
+import { ChatsPage } from "@/chats/page"
+import { AppLayout, type RouteHandle } from "@/layout/app-layout"
 import { loadChat } from "@/lib/chat"
-import { ChatsPage } from "@/pages/chats-page"
-import { ConversationPage } from "@/pages/conversation-page"
-import { NewConversationPage } from "@/pages/new-conversation-page"
-import { SettingsPage } from "@/pages/settings-page"
+import { SettingsPage } from "@/settings/page"
 
 export const routes: RouteObject[] = [
   {
