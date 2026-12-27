@@ -1,7 +1,7 @@
 import { z } from "zod"
-import { createCachedFetch } from "./cached-fetch.ts"
-import { defineTool, type BuiltinTool } from "./define-tool.ts"
-import { plainText } from "./plain-text.ts"
+import { createCachedFetch } from "./helpers/cached-fetch.ts"
+import { defineTool, type BuiltinTool } from "./helpers/define-tool.ts"
+import { plainText } from "./helpers/plain-text.ts"
 
 // Wikipedia's REST API is free and needs no key. Each language edition
 // lives on its own host, so the tools take a language parameter; adding

@@ -1,7 +1,7 @@
 import type { ToolSet } from "ai"
 import { codeMode } from "./code-mode.ts"
 import { datetime } from "./datetime.ts"
-import type { BuiltinTool } from "./define-tool.ts"
+import type { BuiltinTool } from "./helpers/define-tool.ts"
 import { searchChats } from "./search-chats.ts"
 import { tagesschau } from "./tagesschau.ts"
 import { weather } from "./weather.ts"

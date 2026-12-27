@@ -1,6 +1,6 @@
 import { z } from "zod"
-import { createCachedFetch } from "./cached-fetch.ts"
-import { defineTool, type BuiltinTool } from "./define-tool.ts"
+import { createCachedFetch } from "./helpers/cached-fetch.ts"
+import { defineTool, type BuiltinTool } from "./helpers/define-tool.ts"
 
 // Two free services, neither needs a key:
 // - Open-Meteo (open-meteo.com) for place lookup and the forecast. Its

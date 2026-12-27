@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { messageText } from "../contract.ts"
 import type { Store } from "../store.ts"
-import { defineTool, type BuiltinTool } from "./define-tool.ts"
+import { defineTool, type BuiltinTool } from "./helpers/define-tool.ts"
 
 const MAX_RESULTS = 5
 const MAX_EXCERPTS = 4

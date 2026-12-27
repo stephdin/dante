@@ -78,7 +78,7 @@ dante/
 │       ├── runs.ts
 │       ├── error-message.ts
 │       ├── agent/         agent, model, title, system-prompt, mcp, request-log
-│       ├── tools/         index, one file per tool, cached-fetch, define-tool, plain-text
+│       ├── tools/         index, one file per tool, helpers/ (cached-fetch, define-tool, plain-text)
 │       └── http/          app, chats, settings, events
 ├── plans/
 ├── docs/

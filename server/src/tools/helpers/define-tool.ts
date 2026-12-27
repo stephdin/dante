@@ -1,7 +1,7 @@
 import { dynamicTool, type ToolSet } from "ai"
 import type { z } from "zod"
-import { errorMessage } from "../error-message.ts"
-import type { Store } from "../store.ts"
+import { errorMessage } from "../../error-message.ts"
+import type { Store } from "../../store.ts"
 
 type ToolContext = {
   store: Store

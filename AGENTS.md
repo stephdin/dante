@@ -30,8 +30,9 @@ when changing it.
 - **Leave `web/src/ui/` to shadcn.** Only translate its visible strings.
 - **One `<h1>` per page.**
 - **Tools:** one file per built-in tool in `server/src/tools/` plus one line
-  in `tools/index.ts`. Use `defineTool` for every tool and `createCachedFetch`
-  for network access; pass the run's abort signal through.
+  in `tools/index.ts`; shared tool helpers live in `tools/helpers/`. Use
+  `defineTool` for every tool and `createCachedFetch` for network access; pass
+  the run's abort signal through.
 - **Settings:** a new section is one file in `web/src/settings/`, its route in
   `server/src/http/settings.ts` and its shared shape in `contract.ts`.
 - **Tests and checks:** colocate `*.test.ts` files and run `task check` before

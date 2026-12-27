@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { defineTool, type BuiltinTool } from "./define-tool.ts"
+import { defineTool, type BuiltinTool } from "./helpers/define-tool.ts"
 
 export const datetime: BuiltinTool = {
   id: "datetime",
