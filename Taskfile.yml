@@ -55,9 +55,14 @@ tasks:
     desc: Format everything with Prettier
     cmd: pnpm format
 
+  test:
+    desc: Run the test suites with node:test
+    cmd: pnpm test
+
   check:
-    desc: Typecheck, lint and check formatting, e.g. before committing
+    desc: Typecheck, lint, test and check formatting, e.g. before committing
     cmds:
       - task: typecheck
       - task: lint
+      - task: test
       - pnpm format:check

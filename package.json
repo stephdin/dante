@@ -10,7 +10,8 @@
     "format": "prettier --write \"**/*.{ts,tsx,md,css,json,yaml,yml}\"",
     "typecheck": "tsc -b",
     "preview": "vite preview",
-    "format:check": "prettier --check \"**/*.{ts,tsx,md,css,json,yaml,yml}\""
+    "format:check": "prettier --check \"**/*.{ts,tsx,md,css,json,yaml,yml}\"",
+    "test": "node --test server/src src"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.196",
