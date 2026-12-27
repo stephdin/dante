@@ -29,7 +29,7 @@ The card is German like the rest of the UI; logs and API errors stay English.
   before the auth middleware, so the app knows whether to prompt before
   firing its normal queries. It exposes no secret.
 - The rest keeps `bearerAuth`; ensure a 401 carries `WWW-Authenticate:
-  Bearer` so the client can tell auth from other failures.
+Bearer` so the client can tell auth from other failures.
 
 ## Web
 

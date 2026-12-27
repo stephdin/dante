@@ -1,15 +1,16 @@
 {
-  "name": "dante-new",
+  "name": "dante",
   "private": true,
   "version": "0.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint --disable-nested-config",
-    "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "lint": "oxlint --disable-nested-config --deny-warnings",
+    "format": "prettier --write \"**/*.{ts,tsx,md,css,json,yaml,yml}\"",
     "typecheck": "tsc -b",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format:check": "prettier --check \"**/*.{ts,tsx,md,css,json,yaml,yml}\""
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.196",
@@ -44,5 +45,9 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
+  },
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=26"
   }
 }

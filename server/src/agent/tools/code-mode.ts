@@ -33,7 +33,10 @@ export function codeModeTool() {
     type: "local",
     // The AI SDK binds the run's other tools here, see agent.ts.
     bind: (tools: ToolSet) =>
-      withReturnHint(createCodeModeTool(signaturesOnly(tools)), SEE_DIRECT_TOOLS),
+      withReturnHint(
+        createCodeModeTool(signaturesOnly(tools)),
+        SEE_DIRECT_TOOLS
+      ),
   })
 }
 

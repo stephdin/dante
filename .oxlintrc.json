@@ -4,10 +4,19 @@
   "env": {
     "browser": true
   },
-  "ignorePatterns": ["dist/**"],
+  "ignorePatterns": ["dist/**", "llama.cpp/**"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
     "react/only-export-components": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["server/**/*.ts"],
+      "env": {
+        "browser": false,
+        "node": true
+      }
+    }
+  ]
 }

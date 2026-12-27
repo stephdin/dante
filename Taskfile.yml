@@ -60,4 +60,4 @@ tasks:
     cmds:
       - task: typecheck
       - task: lint
-      - pnpm exec prettier --check "**/*.{ts,tsx}"
+      - pnpm format:check

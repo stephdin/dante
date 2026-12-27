@@ -209,7 +209,7 @@ async function article(lang: Language, title: string, offset = 0) {
  * fetch anything but article pages. */
 function validTitle(title: string) {
   const trimmed = title.trim()
-  if (!trimmed || /[/\\?#\u0000-\u001f]/.test(trimmed)) {
+  if (!trimmed || /[/\\?#\p{Cc}]/u.test(trimmed)) {
     throw new Error("invalid title, use one from wiki_search")
   }
   return trimmed
