@@ -1,4 +1,5 @@
 import type { ToolSet } from "ai"
+import { airQuality } from "./air-quality.ts"
 import { codeMode } from "./code-mode.ts"
 import { datetime } from "./datetime.ts"
 import type { BuiltinTool } from "./helpers/define-tool.ts"
@@ -17,6 +18,7 @@ export const builtinTools: BuiltinTool[] = [
   tagesschau,
   wikipedia,
   weather,
+  airQuality,
   codeMode,
 ]
 

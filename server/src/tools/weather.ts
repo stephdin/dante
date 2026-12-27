@@ -1,30 +1,27 @@
 import { z } from "zod"
 import { createCachedFetch } from "./helpers/cached-fetch.ts"
 import { defineTool, type BuiltinTool } from "./helpers/define-tool.ts"
+import {
+  findPlace,
+  locationParam,
+  openMeteoApi,
+  type Place,
+} from "./helpers/place.ts"
 
-// Two free services, neither needs a key:
-// - Open-Meteo (open-meteo.com) for place lookup and the forecast. Its
-//   default model mix uses the DWD's ICON models for Germany and Central
-//   Europe and works worldwide. Free for non-commercial use, up to 10,000
-//   requests a day.
-// - Bright Sky (brightsky.dev) for the official DWD weather warnings. It
-//   serves the DWD's open data as JSON, but only covers Germany.
-const GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
+// Open-Meteo (open-meteo.com) provides place lookup and the forecast. Its
+// default model mix uses the DWD's ICON models for Germany and Central
+// Europe and works worldwide. Bright Sky (brightsky.dev) adds the official
+// DWD weather warnings: it serves the DWD's open data as JSON, but only
+// covers Germany.
 const FORECAST = "https://api.open-meteo.com/v1/forecast"
 const ALERTS = "https://api.brightsky.dev/alerts"
 
 const MAX_REQUESTS_PER_HOUR = 60
-const GEOCODING_TTL = 24 * 60 * 60 * 1000
 const FORECAST_TTL = 15 * 60 * 1000
 const ALERTS_TTL = 10 * 60 * 1000
 const MAX_DAYS = 7
 const DEFAULT_DAYS = 3
 const HOURS_AHEAD = 12
-
-const openMeteoApi = createCachedFetch({
-  service: "open-meteo.com",
-  requestsPerHour: MAX_REQUESTS_PER_HOUR,
-})
 
 const brightSkyApi = createCachedFetch({
   service: "Bright Sky",
@@ -52,13 +49,7 @@ export const weather: BuiltinTool = {
         "from the chat, ask for one instead of guessing. Times are " +
         "local to the place. Only report what the data says.",
       input: z.object({
-        location: z
-          .string()
-          .describe(
-            "Place name or postal code, optionally with region or country " +
-              'to tell places apart, e.g. "Freiburg, Baden-Württemberg" ' +
-              'or "Paris, Frankreich"'
-          ),
+        location: locationParam,
         days: z
           .number()
           .int()
@@ -73,63 +64,6 @@ export const weather: BuiltinTool = {
         getWeather(location, days ?? DEFAULT_DAYS, signal),
     }),
   }),
-}
-
-// ── Place lookup ─────────────────────────────────────────────────────────
-
-type Place = {
-  name: string
-  latitude: number
-  longitude: number
-  timezone?: string
-  country?: string
-  country_code?: string
-  admin1?: string
-  admin2?: string
-  admin3?: string
-}
-
-/**
- * Open-Meteo only searches by name, so "Freiburg, Baden-Württemberg"
- * finds nothing. We search for the part before the comma and use the rest
- * to pick among the hits, which come sorted by population.
- */
-async function findPlace(
-  location: string,
-  signal?: AbortSignal
-): Promise<Place> {
-  const [name, ...hints] = location
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean)
-  if (!name) throw new Error("empty location, pass a place name")
-
-  const params = new URLSearchParams({
-    name,
-    count: "10",
-    language: "de",
-    format: "json",
-  })
-  const data = await openMeteoApi.getJson<{ results?: Place[] }>(
-    `${GEOCODING}?${params}`,
-    GEOCODING_TTL,
-    { signal }
-  )
-  const places = data.results ?? []
-  if (places.length === 0) throw new Error(`no place found for "${name}"`)
-
-  const wanted = hints.map((hint) => hint.toLowerCase())
-  const matches = (place: Place) =>
-    wanted.every((hint) =>
-      [
-        place.country,
-        place.country_code,
-        place.admin1,
-        place.admin2,
-        place.admin3,
-      ].some((field) => field?.toLowerCase().includes(hint))
-    )
-  return places.find(matches) ?? places[0]
 }
 
 // ── Forecast ─────────────────────────────────────────────────────────────
