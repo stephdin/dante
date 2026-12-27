@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createSqliteStore } from "../store/sqlite.ts"
+import { createStore } from "../store.ts"
 import { builtinToolStates, builtinTools, createBuiltinTools } from "./index.ts"
 
 test("builtin tools have a default state and can be switched off", () => {
@@ -12,7 +12,7 @@ test("builtin tools have a default state and can be switched off", () => {
 })
 
 test("createBuiltinTools only creates enabled tools", async () => {
-  const store = createSqliteStore(":memory:")
+  const store = createStore(":memory:")
   const states = new Map(
     builtinTools.map((tool) => [tool.id, tool.id === "datetime"])
   )

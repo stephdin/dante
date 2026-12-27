@@ -2,10 +2,10 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { convertToModelMessages, streamText, type UIMessage } from "ai"
 import { MockLanguageModelV4, simulateReadableStream } from "ai/test"
-import type { Agent, TitleGenerator } from "../agent/agent.ts"
-import { createEventBus, type ServerEvent } from "../events/bus.ts"
-import { createSqliteStore } from "../store/sqlite.ts"
+import type { Agent } from "./agent/agent.ts"
+import { createEventBus, type ServerEvent } from "./events.ts"
 import { createRuns } from "./runs.ts"
+import { createStore } from "./store.ts"
 
 const usage = () => ({
   inputTokens: {
@@ -31,10 +31,10 @@ function streamChunks(text: string) {
   return chunks
 }
 
-function mockAgent(
+function mockAnswer(
   text: string,
   { chunkDelayInMs = 0 }: { chunkDelayInMs?: number } = {}
-): Agent {
+): Agent["answer"] {
   return async (chat, abortSignal) => {
     const model = new MockLanguageModelV4({
       doStream: async () => ({
@@ -64,19 +64,19 @@ function mockAgent(
 }
 
 function setup(
-  agent: Agent,
-  generateTitle: TitleGenerator = async () => undefined
+  answer: Agent["answer"],
+  title: Agent["title"] = async () => undefined
 ) {
-  const store = createSqliteStore(":memory:")
+  const store = createStore(":memory:")
   const events = createEventBus()
   const seen: ServerEvent[] = []
   events.subscribe((event) => seen.push(event))
-  const runs = createRuns({ store, events, agent, generateTitle })
+  const runs = createRuns({ store, events, agent: { answer, title } })
   return { store, events, seen, runs }
 }
 
 test("runs stream, save the answer and announce the run", async () => {
-  const { store, events, seen, runs } = setup(mockAgent("Hello world"))
+  const { store, events, seen, runs } = setup(mockAnswer("Hello world"))
   const finished = new Promise<void>((resolve) => {
     // The finished event is published after the final save.
     const unsubscribe = events.subscribe((event) => {
@@ -129,14 +129,14 @@ test("runs stream, save the answer and announce the run", async () => {
 
 test("starting a second run for the same chat fails", async () => {
   let release: (() => void) | undefined
-  const blockingAgent = mockAgent("slow", { chunkDelayInMs: 5 })
-  const agent: Agent = async (chat, signal) => {
+  const blockingAnswer = mockAnswer("slow", { chunkDelayInMs: 5 })
+  const answer: Agent["answer"] = async (chat, signal) => {
     await new Promise<void>((resolve) => {
       release = resolve
     })
-    return blockingAgent(chat, signal)
+    return blockingAnswer(chat, signal)
   }
-  const { store, runs } = setup(agent)
+  const { store, runs } = setup(answer)
   const draft = {
     id: "c1",
     title: "First",
@@ -156,7 +156,7 @@ test("stop aborts the running agent", async () => {
   const ready = new Promise<void>((resolve) => {
     started = resolve
   })
-  const agent: Agent = async (_chat, abortSignal) => {
+  const answer: Agent["answer"] = async (_chat, abortSignal) => {
     started?.()
     await new Promise<void>((resolve) => {
       abortSignal.addEventListener("abort", () => {
@@ -166,7 +166,7 @@ test("stop aborts the running agent", async () => {
     })
     throw new Error("aborted")
   }
-  const { store, runs } = setup(agent)
+  const { store, runs } = setup(answer)
   runs.start({
     id: "c1",
     title: "First",
@@ -182,14 +182,14 @@ test("stop aborts the running agent", async () => {
 
 test("a deleted chat stays deleted when the run finishes", async () => {
   let release: (() => void) | undefined
-  const streamAgent = mockAgent("answer")
-  const agent: Agent = async (chat, signal) => {
+  const streamAnswer = mockAnswer("answer")
+  const answer: Agent["answer"] = async (chat, signal) => {
     await new Promise<void>((resolve) => {
       release = resolve
     })
-    return streamAgent(chat, signal)
+    return streamAnswer(chat, signal)
   }
-  const { store, runs } = setup(agent)
+  const { store, runs } = setup(answer)
   runs.start({
     id: "c1",
     title: "First",
@@ -207,7 +207,7 @@ test("a deleted chat stays deleted when its generated title arrives", async () =
   const title = new Promise<string | undefined>((resolve) => {
     resolveTitle = resolve
   })
-  const { store, runs } = setup(mockAgent("answer"), () => title)
+  const { store, runs } = setup(mockAnswer("answer"), () => title)
   runs.start({
     id: "c1",
     title: "First",
@@ -223,14 +223,16 @@ test("a deleted chat stays deleted when its generated title arrives", async () =
 
 test("a stopped run saves the partial answer", async () => {
   let release: (() => void) | undefined
-  const streamAgent = mockAgent("one two three four", { chunkDelayInMs: 20 })
-  const agent: Agent = async (chat, abortSignal) => {
+  const streamAnswer = mockAnswer("one two three four", {
+    chunkDelayInMs: 20,
+  })
+  const answer: Agent["answer"] = async (chat, abortSignal) => {
     await new Promise<void>((resolve) => {
       release = resolve
     })
-    return streamAgent(chat, abortSignal)
+    return streamAnswer(chat, abortSignal)
   }
-  const { store, runs } = setup(agent)
+  const { store, runs } = setup(answer)
   runs.start({
     id: "c1",
     title: "First",

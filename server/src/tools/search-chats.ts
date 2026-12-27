@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { messageText } from "../agent/message-text.ts"
-import type { ConversationStore } from "../store/store.ts"
+import type { Store } from "../store.ts"
 import { defineTool, type BuiltinTool } from "./define-tool.ts"
 
 const MAX_RESULTS = 5
@@ -47,11 +47,7 @@ export const searchChats: BuiltinTool = {
  * Ranks chats by how many of the keywords they contain, newer chats first
  * on a tie. Scans every chat, which is plenty fast for one person's history.
  */
-function searchChatHistory(
-  store: ConversationStore,
-  excludeId: string,
-  query: string
-) {
+function searchChatHistory(store: Store, excludeId: string, query: string) {
   const patterns = keywords(query).map(wordStart)
   if (patterns.length === 0) return { error: "query has no keywords" }
 

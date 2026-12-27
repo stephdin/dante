@@ -1,4 +1,4 @@
-import type { SettingsStore } from "../store/store.ts"
+import type { Store } from "../store.ts"
 
 const KEY = "system_prompt"
 
@@ -21,7 +21,7 @@ export const DEFAULT_SYSTEM_PROMPT = `You are Dante, a helpful assistant.
 - If a tool fails or you don't know something, say so. Never make up facts or results.`
 
 /** The saved prompt, or the default if the user never changed it. */
-export function systemPrompt(store: SettingsStore) {
+export function systemPrompt(store: Store) {
   const saved = store.setting(KEY)
   return {
     prompt: saved ?? DEFAULT_SYSTEM_PROMPT,
@@ -30,10 +30,10 @@ export function systemPrompt(store: SettingsStore) {
 }
 
 /** An empty prompt is a valid choice: no system prompt at all. */
-export function setSystemPrompt(store: SettingsStore, prompt: string) {
+export function setSystemPrompt(store: Store, prompt: string) {
   store.setSetting(KEY, prompt)
 }
 
-export function resetSystemPrompt(store: SettingsStore) {
+export function resetSystemPrompt(store: Store) {
   store.deleteSetting(KEY)
 }

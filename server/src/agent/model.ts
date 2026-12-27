@@ -1,6 +1,8 @@
-import type { SettingsStore } from "../store/store.ts"
-
-/** The model picked in the settings; empty until one is chosen. */
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
+import type { LanguageModel } from "ai"
+import type { Config } from "../config.ts"
+import type { Store } from "../store.ts"
+import { loggingFetch } from "./request-log.ts"
 
 const MODEL_KEY = "model"
 
@@ -8,15 +10,27 @@ export type ModelSetting = {
   id: string
 }
 
-export function modelSetting(store: SettingsStore): ModelSetting {
+export function modelSetting(store: Store): ModelSetting {
   return { id: store.setting(MODEL_KEY) ?? "" }
 }
 
-export function setModelSetting(store: SettingsStore, id: string) {
+export function setModelSetting(store: Store, id: string) {
   store.setSetting(MODEL_KEY, id)
 }
 
-// ── Model listing ────────────────────────────────────────────────────────
+// The model id is picked in the settings; the llama.cpp endpoint stays in
+// env vars and is read once by config.ts.
+export function createModel(config: Config, modelId: string): LanguageModel {
+  if (!modelId) {
+    throw new Error("no model selected; pick one in the settings")
+  }
+  return createOpenAICompatible({
+    name: "dante",
+    baseURL: config.modelUrl,
+    apiKey: config.modelApiKey,
+    fetch: config.logPrompts ? loggingFetch : undefined,
+  })(modelId)
+}
 
 export type ModelInfo = {
   id: string
@@ -32,10 +46,9 @@ export type ModelInfo = {
  * Fetches the model list from the configured endpoint. This runs on the
  * server so the browser needs no CORS grant and never sees the API key.
  */
-export async function listModels(): Promise<ModelInfo[]> {
-  const { DANTE_MODEL_URL: baseUrl, DANTE_MODEL_API_KEY: apiKey } = process.env
-  if (!baseUrl) throw new Error("DANTE_MODEL_URL must be set")
-  const response = await fetch(`${baseUrl.replace(/\/+$/, "")}/models`, {
+export async function listModels(config: Config): Promise<ModelInfo[]> {
+  const { modelUrl: baseUrl, modelApiKey: apiKey } = config
+  const response = await fetch(`${baseUrl}/models`, {
     headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : undefined,
     signal: AbortSignal.timeout(5_000),
   })

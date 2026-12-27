@@ -1,7 +1,11 @@
 import assert from "node:assert/strict"
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { DatabaseSync } from "node:sqlite"
 import { test } from "node:test"
 import type { UIMessage } from "ai"
-import { createSqliteStore } from "./sqlite.ts"
+import { createStore } from "./store.ts"
 
 const message = (text: string): UIMessage => ({
   id: "m1",
@@ -10,7 +14,7 @@ const message = (text: string): UIMessage => ({
 })
 
 test("store creates, reads, updates and deletes chats", async () => {
-  const store = createSqliteStore(":memory:")
+  const store = createStore(":memory:")
 
   assert.deepEqual(store.list(), [])
   assert.equal(store.get("missing"), undefined)
@@ -60,7 +64,7 @@ test("store creates, reads, updates and deletes chats", async () => {
 })
 
 test("a deleted chat is not created again by a later message save", () => {
-  const store = createSqliteStore(":memory:")
+  const store = createStore(":memory:")
   store.create({ id: "a", title: "First", messages: [] })
   assert.equal(store.delete("a"), true)
   assert.equal(store.saveMessages("a", [message("late answer")]), false)
@@ -69,7 +73,7 @@ test("a deleted chat is not created again by a later message save", () => {
 })
 
 test("store keeps tool settings and text settings", () => {
-  const store = createSqliteStore(":memory:")
+  const store = createStore(":memory:")
 
   assert.deepEqual(store.toolStates(), new Map())
   store.setToolEnabled("weather", true)
@@ -90,4 +94,27 @@ test("store keeps tool settings and text settings", () => {
   assert.equal(store.setting("model"), undefined)
 
   store.close()
+})
+
+test("store records the schema version and reopens it", () => {
+  const directory = mkdtempSync(join(tmpdir(), "dante-store-"))
+  const path = join(directory, "dante.db")
+  try {
+    const store = createStore(path)
+    store.create({ id: "a", title: "First", messages: [] })
+    store.close()
+
+    const db = new DatabaseSync(path)
+    const row = db.prepare("PRAGMA user_version").get() as {
+      user_version: number
+    }
+    db.close()
+    assert.equal(row.user_version, 1)
+
+    const reopened = createStore(path)
+    assert.equal(reopened.get("a")?.title, "First")
+    reopened.close()
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
 })

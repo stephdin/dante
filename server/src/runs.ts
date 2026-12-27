@@ -4,10 +4,11 @@ import {
   type UIMessage,
   type UIMessageChunk,
 } from "ai"
-import type { Agent, TitleGenerator } from "../agent/agent.ts"
-import { messageText } from "../agent/message-text.ts"
-import type { EventBus } from "../events/bus.ts"
-import type { Conversation, ConversationStore } from "../store/store.ts"
+import type { Agent } from "./agent/agent.ts"
+import { messageText } from "./agent/message-text.ts"
+import { errorMessage } from "./error-message.ts"
+import type { EventBus } from "./events.ts"
+import type { Conversation, Store } from "./store.ts"
 
 type Run = {
   abort: AbortController
@@ -24,12 +25,11 @@ export type Runs = ReturnType<typeof createRuns>
  * drops a subscriber, the run keeps going and saves after every step.
  */
 export function createRuns(deps: {
-  store: ConversationStore
+  store: Store
   events: EventBus
   agent: Agent
-  generateTitle: TitleGenerator
 }) {
-  const { store, events, agent, generateTitle } = deps
+  const { store, events, agent } = deps
   const active = new Map<string, Run>()
 
   function broadcast(run: Run, chunk: UIMessageChunk) {
@@ -45,9 +45,9 @@ export function createRuns(deps: {
       store.saveMessages(conversation.id, messages)
     }
 
-    let turn: Awaited<ReturnType<Agent>> | undefined
+    let turn: Awaited<ReturnType<Agent["answer"]>> | undefined
     try {
-      turn = await agent(conversation, run.abort.signal)
+      turn = await agent.answer(conversation, run.abort.signal)
       const stream = toUIMessageStream({
         stream: turn.result.stream,
         tools: turn.tools,
@@ -56,12 +56,12 @@ export function createRuns(deps: {
         sendReasoning: true,
         onStepEnd: save,
         onEnd: save,
-        onError: errorText,
+        onError: errorMessage,
       })
       for await (const chunk of stream) broadcast(run, chunk)
     } catch (error) {
       console.error(`run ${conversation.id} failed:`, error)
-      broadcast(run, { type: "error", errorText: errorText(error) })
+      broadcast(run, { type: "error", errorText: errorMessage(error) })
     } finally {
       await turn?.close()
       for (const subscriber of run.subscribers) subscriber.close()
@@ -78,7 +78,7 @@ export function createRuns(deps: {
     messages,
   }: Omit<Conversation, "updatedAt">) {
     try {
-      const title = await generateTitle(messageText(messages[0]))
+      const title = await agent.title(messageText(messages[0]))
       if (title && store.replaceTitle(id, placeholder, title)) {
         events.publish({ type: "conversations-changed" })
       }
@@ -91,7 +91,7 @@ export function createRuns(deps: {
   return {
     isRunning: (id: string) => active.has(id),
 
-    /** Saves the conversation and starts a run in the background. */
+    /** Saves the chat and starts a run in the background. */
     start(conversation: Omit<Conversation, "updatedAt">) {
       if (active.has(conversation.id))
         throw new Error("a run is already active")
@@ -137,8 +137,4 @@ export function createRuns(deps: {
       await Promise.all(runs.map((run) => run.done))
     },
   }
-}
-
-function errorText(error: unknown) {
-  return error instanceof Error ? error.message : String(error)
 }
