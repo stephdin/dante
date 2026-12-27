@@ -19,10 +19,15 @@ tasks:
 
   dev:
     desc: Run the web app and the server together with live reload
-    deps: [dev:web, dev:server, llama]
+    deps: [dev:web, dev:server]
+
+  dev:all:
+    desc: Also start llama.cpp alongside the web app and the server
+    deps: [dev, llama]
 
   dev:web:
     desc: Run the Vite dev server (proxies /api to the server)
+    dir: web
     cmd: pnpm dev --host
 
   dev:server:
@@ -37,14 +42,13 @@ tasks:
     cmd: cmd /c '.\run.bat' {{.CLI_ARGS}}
 
   build:
-    desc: Build the web app into dist/
-    cmd: pnpm build
+    desc: Build the web app into web/dist/
+    cmd: pnpm --filter dante-web build
 
   typecheck:
     desc: Typecheck the web app and the server
     cmds:
-      # tsc -b follows the project references; plain tsc --noEmit skips src/.
-      - pnpm exec tsc -b
+      - pnpm --filter dante-web typecheck
       - pnpm --filter dante-server typecheck
 
   lint:

@@ -1,6 +1,6 @@
 # Installed / generated during the build
 **/node_modules
-dist
+**/dist
 
 # Local models — large and not needed in the image
 llama.cpp
