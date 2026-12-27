@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { convertToModelMessages, streamText, type UIMessage } from "ai"
 import { MockLanguageModelV4, simulateReadableStream } from "ai/test"
-import type { Agent } from "../agent/agent.ts"
+import type { Agent, TitleGenerator } from "../agent/agent.ts"
 import { createEventBus, type ServerEvent } from "../events/bus.ts"
 import { createSqliteStore } from "../store/sqlite.ts"
 import { createRuns } from "./runs.ts"
@@ -63,7 +63,10 @@ function mockAgent(
   }
 }
 
-function setup(agent: Agent, generateTitle = async () => undefined) {
+function setup(
+  agent: Agent,
+  generateTitle: TitleGenerator = async () => undefined
+) {
   const store = createSqliteStore(":memory:")
   const events = createEventBus()
   const seen: ServerEvent[] = []
@@ -174,6 +177,47 @@ test("stop aborts the running agent", async () => {
   await runs.stopAll()
   assert.equal(aborted, true)
   assert.equal(runs.isRunning("c1"), false)
+  store.close()
+})
+
+test("a deleted chat stays deleted when the run finishes", async () => {
+  let release: (() => void) | undefined
+  const streamAgent = mockAgent("answer")
+  const agent: Agent = async (chat, signal) => {
+    await new Promise<void>((resolve) => {
+      release = resolve
+    })
+    return streamAgent(chat, signal)
+  }
+  const { store, runs } = setup(agent)
+  runs.start({
+    id: "c1",
+    title: "First",
+    messages: [userMessage("Hi")],
+  })
+  assert.equal(store.delete("c1"), true)
+  release?.()
+  await runs.stopAll()
+  assert.equal(store.get("c1"), undefined)
+  store.close()
+})
+
+test("a deleted chat stays deleted when its generated title arrives", async () => {
+  let resolveTitle: ((title: string | undefined) => void) | undefined
+  const title = new Promise<string | undefined>((resolve) => {
+    resolveTitle = resolve
+  })
+  const { store, runs } = setup(mockAgent("answer"), () => title)
+  runs.start({
+    id: "c1",
+    title: "First",
+    messages: [userMessage("Hi")],
+  })
+  assert.equal(store.delete("c1"), true)
+  resolveTitle?.("Generated")
+  await runs.stopAll()
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  assert.equal(store.get("c1"), undefined)
   store.close()
 })
 

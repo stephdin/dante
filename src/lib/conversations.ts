@@ -7,7 +7,7 @@ import {
   type ConversationSummary,
   type ServerEvent,
 } from "@/lib/api"
-import { syncAllChats, syncChatById } from "@/lib/chat"
+import { forgetChat, syncAllChats, syncChatById } from "@/lib/chat"
 import { queryClient } from "@/lib/query-client"
 
 const conversationsQuery = queryOptions({
@@ -61,7 +61,10 @@ export function useRenameConversation() {
 
 export function useDeleteConversation() {
   return useListMutation(
-    (id: string) => deleteConversation(id),
+    async (id: string) => {
+      await deleteConversation(id)
+      forgetChat(id)
+    },
     (list, id) => list.filter((chat) => chat.id !== id)
   )
 }

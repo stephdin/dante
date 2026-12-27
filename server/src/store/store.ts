@@ -13,7 +13,10 @@ export type ConversationSummary = Omit<Conversation, "messages">
 export interface ConversationStore {
   list(): ConversationSummary[]
   get(id: string): Conversation | undefined
-  save(conversation: Omit<Conversation, "updatedAt">): void
+  /** Inserts a new chat, or updates its messages if it already exists. */
+  create(conversation: Omit<Conversation, "updatedAt">): void
+  /** Only updates an existing chat, so a deleted chat never comes back. */
+  saveMessages(id: string, messages: UIMessage[]): boolean
   rename(id: string, title: string): boolean
   /** Renames only if the title is still `from`, so user renames win. */
   replaceTitle(id: string, from: string, to: string): boolean

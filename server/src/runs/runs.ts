@@ -41,8 +41,9 @@ export function createRuns(deps: {
     run: Run,
     conversation: Omit<Conversation, "updatedAt">
   ) {
-    const save = ({ messages }: { messages: UIMessage[] }) =>
-      store.save({ ...conversation, messages })
+    const save = ({ messages }: { messages: UIMessage[] }) => {
+      store.saveMessages(conversation.id, messages)
+    }
 
     let turn: Awaited<ReturnType<Agent>> | undefined
     try {
@@ -94,7 +95,7 @@ export function createRuns(deps: {
     start(conversation: Omit<Conversation, "updatedAt">) {
       if (active.has(conversation.id))
         throw new Error("a run is already active")
-      store.save(conversation)
+      store.create(conversation)
       const run: Run = {
         abort: new AbortController(),
         chunks: [],

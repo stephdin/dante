@@ -41,6 +41,9 @@ export function createSqliteStore(
     ON CONFLICT (id) DO UPDATE SET
       messages = excluded.messages, updated_at = excluded.updated_at
   `)
+  const saveMessagesQuery = db.prepare(
+    "UPDATE conversations SET messages = ?, updated_at = ? WHERE id = ?"
+  )
   const renameQuery = db.prepare(
     "UPDATE conversations SET title = ? WHERE id = ?"
   )
@@ -77,7 +80,7 @@ export function createSqliteStore(
         updatedAt: row.updated_at,
       }
     },
-    save: ({ id, title, messages }) => {
+    create: ({ id, title, messages }) => {
       saveQuery.run(
         id,
         title,
@@ -85,6 +88,12 @@ export function createSqliteStore(
         new Date().toISOString()
       )
     },
+    saveMessages: (id, messages) =>
+      saveMessagesQuery.run(
+        JSON.stringify(messages),
+        new Date().toISOString(),
+        id
+      ).changes > 0,
     rename: (id, title) => renameQuery.run(title, id).changes > 0,
     replaceTitle: (id, from, to) =>
       replaceTitleQuery.run(to, id, from).changes > 0,

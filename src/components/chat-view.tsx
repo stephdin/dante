@@ -6,6 +6,7 @@ import { Markdown } from "@/components/markdown"
 import { AssistantActions, UserActions } from "@/components/message-actions"
 import { PromptInput } from "@/components/prompt-input"
 import { getTraceParts, MessageTrace } from "@/components/message-trace"
+import { Button } from "@/components/ui/button"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Message, MessageContent } from "@/components/ui/message"
 import {
@@ -20,7 +21,9 @@ import { stopRun } from "@/lib/api"
 import { getMessageText } from "@/lib/chat"
 
 export function ChatView({ chat }: { chat: Chat<UIMessage> }) {
-  const { messages, sendMessage, regenerate, stop, status } = useChat({ chat })
+  const { messages, sendMessage, regenerate, stop, status, error } = useChat({
+    chat,
+  })
   const busy = status === "submitted" || status === "streaming"
   const lastId = messages.at(-1)?.id
 
@@ -76,6 +79,19 @@ export function ChatView({ chat }: { chat: Chat<UIMessage> }) {
                   Denkt nach…
                 </p>
               )}
+              {error && (
+                <div className="my-2 flex items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                  <span className="flex-1">{errorMessage(error)}</span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => regenerate()}
+                  >
+                    Erneut versuchen
+                  </Button>
+                </div>
+              )}
             </MessageScrollerContent>
           </MessageScrollerViewport>
           <MessageScrollerButton />
@@ -94,6 +110,23 @@ export function ChatView({ chat }: { chat: Chat<UIMessage> }) {
       </div>
     </div>
   )
+}
+
+function errorMessage(error: Error) {
+  const message = error.message
+  if (/no model selected/i.test(message)) {
+    return "Es ist kein Modell ausgewählt. Wähle eines in den Einstellungen."
+  }
+  if (/DANTE_MODEL_URL must be set/i.test(message)) {
+    return "Der Modell-Server ist nicht konfiguriert. Prüfe die Server-Konfiguration."
+  }
+  if (/already active/i.test(message)) {
+    return "Für diesen Chat läuft bereits eine Antwort. Warte, bis sie fertig ist."
+  }
+  if (/abort/i.test(message)) {
+    return "Die Antwort wurde gestoppt. Sende die Nachricht erneut, um weiterzumachen."
+  }
+  return "Die Antwort konnte nicht erstellt werden. Versuche es erneut."
 }
 
 function UserMessage({

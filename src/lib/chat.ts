@@ -25,12 +25,18 @@ export function getChat(id: string) {
   return chat
 }
 
-/** Route loader: returns the Chat, fetching its history on first visit. */
+/** Forgets a chat so the next visit loads it from the server again. */
+export function forgetChat(id: string) {
+  chats.delete(id)
+}
+
+/**
+ * Route loader: syncs the chat with the server. Returns undefined when the
+ * chat no longer exists (for example after it was deleted in another tab).
+ */
 export async function loadChat(id: string) {
-  const isNew = !chats.has(id)
   const chat = getChat(id)
-  if (isNew) await syncChat(chat)
-  return chat
+  return (await syncChat(chat)) ? chat : undefined
 }
 
 export function syncChatById(id: string) {
@@ -48,11 +54,15 @@ export function syncAllChats() {
  * whole answer and replaces the partial one we just loaded.
  */
 async function syncChat(chat: Chat<UIMessage>) {
-  if (chat.status === "submitted" || chat.status === "streaming") return
+  if (chat.status === "submitted" || chat.status === "streaming") return true
   const conversation = await getConversation(chat.id)
-  if (!conversation) return
+  if (!conversation) {
+    forgetChat(chat.id)
+    return false
+  }
   chat.messages = conversation.messages
   if (conversation.running) void chat.resumeStream()
+  return true
 }
 
 export function getMessageText(message: UIMessage) {

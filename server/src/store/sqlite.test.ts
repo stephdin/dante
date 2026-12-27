@@ -15,18 +15,30 @@ test("store creates, reads, updates and deletes chats", async () => {
   assert.deepEqual(store.list(), [])
   assert.equal(store.get("missing"), undefined)
 
-  store.save({ id: "a", title: "First", messages: [message("hello")] })
+  store.create({ id: "a", title: "First", messages: [message("hello")] })
   const created = store.get("a")
   assert.equal(created?.title, "First")
   assert.equal(created?.messages.length, 1)
   assert.match(created?.updatedAt ?? "", /^\d{4}-\d{2}-\d{2}T/)
 
-  store.save({ id: "a", title: "Ignored", messages: [message("again")] })
+  store.create({ id: "a", title: "Ignored", messages: [message("again")] })
   assert.equal(store.get("a")?.title, "First")
   assert.equal(store.get("a")?.messages[0]?.id, "m1")
 
+  assert.equal(store.saveMessages("a", [message("updated")]), true)
+  assert.equal(store.get("a")?.messages[0]?.parts[0]?.type, "text")
+  assert.equal(
+    store
+      .get("a")
+      ?.messages[0]?.parts.flatMap((part) =>
+        part.type === "text" ? [part.text] : []
+      )[0],
+    "updated"
+  )
+  assert.equal(store.saveMessages("missing", []), false)
+
   await new Promise((resolve) => setTimeout(resolve, 2))
-  store.save({ id: "b", title: "Second", messages: [] })
+  store.create({ id: "b", title: "Second", messages: [] })
   assert.deepEqual(
     store.list().map((chat) => chat.id),
     ["b", "a"]
@@ -44,6 +56,15 @@ test("store creates, reads, updates and deletes chats", async () => {
   assert.equal(store.delete("a"), false)
   assert.equal(store.get("a"), undefined)
 
+  store.close()
+})
+
+test("a deleted chat is not created again by a later message save", () => {
+  const store = createSqliteStore(":memory:")
+  store.create({ id: "a", title: "First", messages: [] })
+  assert.equal(store.delete("a"), true)
+  assert.equal(store.saveMessages("a", [message("late answer")]), false)
+  assert.equal(store.get("a"), undefined)
   store.close()
 })
 
