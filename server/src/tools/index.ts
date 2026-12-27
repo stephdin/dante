@@ -5,6 +5,7 @@ import { datetime } from "./datetime.ts"
 import type { BuiltinTool } from "./helpers/define-tool.ts"
 import { searchChats } from "./search-chats.ts"
 import { tagesschau } from "./tagesschau.ts"
+import { warnings } from "./warnings.ts"
 import { weather } from "./weather.ts"
 import { wikipedia } from "./wiki.ts"
 
@@ -19,6 +20,7 @@ export const builtinTools: BuiltinTool[] = [
   wikipedia,
   weather,
   airQuality,
+  warnings,
   codeMode,
 ]
 

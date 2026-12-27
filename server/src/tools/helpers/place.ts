@@ -31,17 +31,19 @@ export type Place = {
   admin1?: string
   admin2?: string
   admin3?: string
+  population?: number
 }
 
 /**
  * Open-Meteo only searches by name, so "Freiburg, Baden-Württemberg"
  * finds nothing. We search for the part before the comma and use the rest
- * to pick among the hits, which come sorted by population.
+ * to narrow the hits. Places that fit all hints keep their order; without
+ * hints that is the service's order, roughly the best-known hits first.
  */
-export async function findPlace(
+export async function findPlaces(
   location: string,
   signal?: AbortSignal
-): Promise<Place> {
+): Promise<Place[]> {
   const [name, ...hints] = location
     .split(",")
     .map((part) => part.trim())
@@ -63,7 +65,7 @@ export async function findPlace(
   if (places.length === 0) throw new Error(`no place found for "${name}"`)
 
   const wanted = hints.map((hint) => hint.toLowerCase())
-  const matches = (place: Place) =>
+  const matches = places.filter((place) =>
     wanted.every((hint) =>
       [
         place.country,
@@ -73,5 +75,14 @@ export async function findPlace(
         place.admin3,
       ].some((field) => field?.toLowerCase().includes(hint))
     )
-  return places.find(matches) ?? places[0]
+  )
+  return matches.length > 0 ? matches : places
+}
+
+export async function findPlace(
+  location: string,
+  signal?: AbortSignal
+): Promise<Place> {
+  const places = await findPlaces(location, signal)
+  return places[0]
 }

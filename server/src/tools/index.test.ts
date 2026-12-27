@@ -10,6 +10,7 @@ test("builtin tools have a default state and can be switched off", () => {
   assert.equal(list.find((tool) => tool.id === "weather")?.enabled, true)
   assert.equal(list.find((tool) => tool.id === "wikipedia")?.enabled, false)
   assert.equal(list.find((tool) => tool.id === "air_quality")?.enabled, false)
+  assert.equal(list.find((tool) => tool.id === "warnings")?.enabled, false)
 })
 
 test("createBuiltinTools only creates enabled tools", async () => {
