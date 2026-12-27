@@ -77,7 +77,9 @@ function ToolLine({ part, streaming }: { part: ToolPart; streaming: boolean }) {
     (part.state === "input-streaming" || part.state === "input-available")
   const output = toolOutputText(part)
   const failed = part.state === "output-error" || isErrorResult(part.output)
-  const status = running ? "running" : failed ? "error" : undefined
+  let status: "running" | "error" | undefined
+  if (running) status = "running"
+  else if (failed) status = "error"
 
   // The program is the interesting part of a code mode call, so it goes into
   // the details instead of the title.

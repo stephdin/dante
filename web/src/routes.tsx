@@ -19,7 +19,6 @@ export const routes: RouteObject[] = [
       {
         path: "chats",
         element: <ChatsPage />,
-        handle: { title: "Übersicht" } satisfies RouteHandle,
       },
       {
         path: "chats/:id",

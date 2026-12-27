@@ -320,50 +320,50 @@ async function dwdWarnings(place: Place, signal?: AbortSignal) {
 
 // ── Formatting ───────────────────────────────────────────────────────────
 
-// WMO weather codes as Open-Meteo uses them.
+// WMO weather codes as Open-Meteo uses them. English for the model.
 const CONDITIONS: Record<number, string> = {
-  0: "klar",
-  1: "überwiegend klar",
-  2: "teilweise bewölkt",
-  3: "bedeckt",
-  45: "Nebel",
-  48: "Nebel mit Reifansatz",
-  51: "leichter Nieselregen",
-  53: "Nieselregen",
-  55: "starker Nieselregen",
-  56: "leichter gefrierender Nieselregen",
-  57: "gefrierender Nieselregen",
-  61: "leichter Regen",
-  63: "Regen",
-  65: "starker Regen",
-  66: "leichter gefrierender Regen",
-  67: "gefrierender Regen",
-  71: "leichter Schneefall",
-  73: "Schneefall",
-  75: "starker Schneefall",
-  77: "Schneegriesel",
-  80: "leichte Regenschauer",
-  81: "Regenschauer",
-  82: "heftige Regenschauer",
-  85: "leichte Schneeschauer",
-  86: "Schneeschauer",
-  95: "Gewitter",
-  96: "Gewitter mit Hagel",
-  99: "Gewitter mit starkem Hagel",
+  0: "clear",
+  1: "mainly clear",
+  2: "partly cloudy",
+  3: "overcast",
+  45: "fog",
+  48: "depositing rime fog",
+  51: "light drizzle",
+  53: "moderate drizzle",
+  55: "dense drizzle",
+  56: "light freezing drizzle",
+  57: "dense freezing drizzle",
+  61: "slight rain",
+  63: "moderate rain",
+  65: "heavy rain",
+  66: "light freezing rain",
+  67: "heavy freezing rain",
+  71: "light snow fall",
+  73: "moderate snow fall",
+  75: "heavy snow fall",
+  77: "snow grains",
+  80: "slight rain showers",
+  81: "moderate rain showers",
+  82: "violent rain showers",
+  85: "slight snow showers",
+  86: "moderate snow showers",
+  95: "thunderstorm",
+  96: "thunderstorm with slight hail",
+  99: "thunderstorm with heavy hail",
 }
 
 function condition(code: number) {
-  return CONDITIONS[code] ?? `unbekannt (Code ${code})`
+  return CONDITIONS[code] ?? `unknown (code ${code})`
 }
 
 function compass(degrees: number) {
-  const directions = ["N", "NO", "O", "SO", "S", "SW", "W", "NW"]
+  const directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
   return directions[Math.round(degrees / 45) % 8]
 }
 
-/** "2026-12-07" → "Montag". The date is already local, so no time zone. */
+/** "2026-12-07" → "Monday". The date is already local, so no time zone. */
 function weekday(date: string) {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString("de-DE", {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
     weekday: "long",
     timeZone: "UTC",
   })

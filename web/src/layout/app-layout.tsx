@@ -19,6 +19,7 @@ export function AppLayout() {
   const match = useMatches().at(-1)
   const handle = match?.handle as RouteHandle | undefined
   const chatTitle = useChatTitle(match?.params.id)
+  const title = handle?.title ?? chatTitle
   const [sidebarWidth, setSidebarWidth] = useSidebarWidth()
   const navigate = useNavigate()
 
@@ -32,9 +33,11 @@ export function AppLayout() {
           {/* Opens the mobile sheet. On desktop the sidebar has its own
               trigger; invisible rather than hidden keeps the title centered. */}
           <SidebarTrigger className="md:invisible" />
-          <h1 className="flex-1 truncate text-center font-medium">
-            {handle?.title ?? chatTitle}
-          </h1>
+          {title ? (
+            <h1 className="flex-1 truncate text-center font-medium">{title}</h1>
+          ) : (
+            <div className="flex-1" />
+          )}
           {handle?.menu === "chat" ? (
             // The chat route's loader returns its live Chat.
             <ChatMenu

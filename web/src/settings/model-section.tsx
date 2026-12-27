@@ -55,6 +55,15 @@ export function ModelSection() {
         ]
       : (listed ?? [])
 
+  let listError: string | undefined
+  if (models.isError) {
+    listError =
+      "Die Modellliste konnte nicht geladen werden. Lade die Seite neu."
+  } else if (!models.isPending && options.length === 0) {
+    listError =
+      "Der llama.cpp-Server meldet keine Modelle. Prüfe die Server-Konfiguration."
+  }
+
   return (
     <SettingsSection
       title="Modell"
@@ -71,16 +80,7 @@ export function ModelSection() {
       }
     >
       <>
-        {models.isError ? (
-          <p className="text-sm text-destructive">
-            Die Modellliste konnte nicht geladen werden. Lade die Seite neu.
-          </p>
-        ) : !models.isPending && options.length === 0 ? (
-          <p className="text-sm text-destructive">
-            Der llama.cpp-Server meldet keine Modelle. Prüfe die
-            Server-Konfiguration.
-          </p>
-        ) : null}
+        {listError && <p className="text-sm text-destructive">{listError}</p>}
         <Select
           value={setting?.id || null}
           onValueChange={(value) => {

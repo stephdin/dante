@@ -32,13 +32,15 @@ const dateFormat = new Intl.DateTimeFormat("de-DE", {
 })
 
 export function ChatsPage() {
-  const { data: chats, isPending, isError } = useChats()
+  const { data, isPending, isError } = useChats()
   const [query, setQuery] = useState("")
+  const chats = data ?? []
 
   const search = query.trim().toLowerCase()
-  const filtered = (chats ?? []).filter((chat) =>
+  const filtered = chats.filter((chat) =>
     chat.title.toLowerCase().includes(search)
   )
+  const hasChats = chats.length > 0
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
@@ -48,13 +50,13 @@ export function ChatsPage() {
         <div className="flex h-8 items-center gap-3">
           <h1 className="shrink-0 text-lg font-semibold">
             Chats
-            {chats && chats.length > 0 && (
+            {hasChats && (
               <span className="ml-2 text-sm font-normal text-muted-foreground">
                 {chats.length}
               </span>
             )}
           </h1>
-          {chats && chats.length > 0 && (
+          {hasChats && (
             <InputGroup className="flex-1">
               <InputGroupAddon>
                 <SearchIcon />
@@ -73,47 +75,76 @@ export function ChatsPage() {
         </div>
       </div>
 
-      {isPending ? (
-        <LoadingList />
-      ) : isError ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">
-          Die Chats konnten nicht geladen werden. Lade die Seite neu.
-        </p>
-      ) : chats.length === 0 ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <SquarePenIcon />
-            </EmptyMedia>
-            <EmptyTitle>Noch keine Chats</EmptyTitle>
-            <EmptyDescription>
-              Starte einen Chat, um ihn hier zu sehen.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button render={<Link to="/new" />}>
-              <SquarePenIcon /> Neuer Chat
-            </Button>
-          </EmptyContent>
-        </Empty>
-      ) : filtered.length === 0 ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">
-          Keine Chats gefunden
-        </p>
-      ) : (
-        groupByDate(filtered).map((group) => (
-          <section key={group.label} className="flex flex-col gap-3">
-            {/* Sticks right below the page header (top-0 + pt-4 + h-8). */}
-            <h2 className="sticky top-12 z-20 bg-background py-1 text-sm font-medium text-muted-foreground">
-              {group.label}
-            </h2>
-            {group.chats.map((chat) => (
-              <ChatCard key={chat.id} chat={chat} />
-            ))}
-          </section>
-        ))
-      )}
+      <ChatList
+        chats={chats}
+        filtered={filtered}
+        isPending={isPending}
+        isError={isError}
+      />
     </div>
+  )
+}
+
+function ChatList({
+  chats,
+  filtered,
+  isPending,
+  isError,
+}: {
+  chats: ChatSummaryResponse[]
+  filtered: ChatSummaryResponse[]
+  isPending: boolean
+  isError: boolean
+}) {
+  if (isPending) return <LoadingList />
+  if (isError) {
+    return (
+      <p className="py-12 text-center text-sm text-muted-foreground">
+        Die Chats konnten nicht geladen werden. Lade die Seite neu.
+      </p>
+    )
+  }
+  if (chats.length === 0) {
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <SquarePenIcon />
+          </EmptyMedia>
+          <EmptyTitle>Noch keine Chats</EmptyTitle>
+          <EmptyDescription>
+            Starte einen Chat, um ihn hier zu sehen.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button render={<Link to="/new" />}>
+            <SquarePenIcon /> Neuer Chat
+          </Button>
+        </EmptyContent>
+      </Empty>
+    )
+  }
+  if (filtered.length === 0) {
+    return (
+      <p className="py-12 text-center text-sm text-muted-foreground">
+        Keine Chats gefunden
+      </p>
+    )
+  }
+  return (
+    <>
+      {groupByDate(filtered).map((group) => (
+        <section key={group.label} className="flex flex-col gap-3">
+          {/* Sticks right below the page header (top-0 + pt-4 + h-8). */}
+          <h2 className="sticky top-12 z-20 bg-background py-1 text-sm font-medium text-muted-foreground">
+            {group.label}
+          </h2>
+          {group.chats.map((chat) => (
+            <ChatCard key={chat.id} chat={chat} />
+          ))}
+        </section>
+      ))}
+    </>
   )
 }
 

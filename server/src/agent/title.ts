@@ -51,6 +51,6 @@ export async function generateTitle(
 export function titleFrom(messages: UIMessage[]) {
   const first = messages.find((m) => m.role === "user")
   const text = first && messageText(first).trim()
-  if (!text) return "Neue Unterhaltung"
+  if (!text) return "Neuer Chat"
   return text.length > 60 ? `${text.slice(0, 60)}…` : text
 }

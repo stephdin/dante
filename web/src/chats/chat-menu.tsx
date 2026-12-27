@@ -75,7 +75,7 @@ export function ChatMenu({
           <DropdownMenuItem
             onClick={() => (onRename ? onRename() : setDialog("rename"))}
           >
-            <PencilIcon /> Umbenennen
+            <PencilIcon /> Chat umbenennen
           </DropdownMenuItem>
           {exportMessages && (
             <DropdownMenuItem
@@ -89,7 +89,7 @@ export function ChatMenu({
             variant="destructive"
             onClick={() => setDialog("delete")}
           >
-            <FlameIcon /> Löschen
+            <FlameIcon /> Chat löschen
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -156,7 +156,7 @@ function downloadMarkdown(title: string, messages: UIMessage[]) {
       return `**${author}:**\n\n${messageText(message)}`
     })
     .join("\n\n---\n\n")
-  const markdown = `# ${title || "Unterhaltung"}\n\n${body}\n`
+  const markdown = `# ${title || "Chat"}\n\n${body}\n`
 
   const url = URL.createObjectURL(
     new Blob([markdown], { type: "text/markdown" })
@@ -170,5 +170,5 @@ function downloadMarkdown(title: string, messages: UIMessage[]) {
 
 // Strip characters that aren't allowed in file names on Windows.
 function fileName(title: string) {
-  return title.replace(/[<>:"/\\|?*]/g, "").trim() || "unterhaltung"
+  return title.replace(/[<>:"/\\|?*]/g, "").trim() || "chat"
 }
