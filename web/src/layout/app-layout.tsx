@@ -4,7 +4,7 @@ import type { UIMessage } from "ai"
 import { EllipsisVerticalIcon } from "lucide-react"
 
 import { ChatMenu } from "@/chats/chat-menu"
-import { useConversationTitle } from "@/chats/queries"
+import { useChatTitle } from "@/chats/queries"
 import { AppSidebar } from "@/layout/sidebar"
 import { useSidebarWidth } from "@/layout/sidebar-resize-handle"
 import { Button } from "@/ui/button"
@@ -12,13 +12,13 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/ui/sidebar"
 
 export type RouteHandle = {
   title?: string
-  menu?: "conversation"
+  menu?: "chat"
 }
 
 export function AppLayout() {
   const match = useMatches().at(-1)
   const handle = match?.handle as RouteHandle | undefined
-  const conversationTitle = useConversationTitle(match?.params.id)
+  const chatTitle = useChatTitle(match?.params.id)
   const [sidebarWidth, setSidebarWidth] = useSidebarWidth()
   const navigate = useNavigate()
 
@@ -33,14 +33,14 @@ export function AppLayout() {
               trigger; invisible rather than hidden keeps the title centered. */}
           <SidebarTrigger className="md:invisible" />
           <h1 className="flex-1 truncate text-center font-medium">
-            {handle?.title ?? conversationTitle}
+            {handle?.title ?? chatTitle}
           </h1>
-          {handle?.menu === "conversation" ? (
-            // The conversation route's loader returns its live Chat.
+          {handle?.menu === "chat" ? (
+            // The chat route's loader returns its live Chat.
             <ChatMenu
               chat={{
                 id: match!.params.id ?? "",
-                title: conversationTitle ?? "",
+                title: chatTitle ?? "",
               }}
               trigger={
                 <Button variant="ghost" size="icon-sm" aria-label="Aktionen" />

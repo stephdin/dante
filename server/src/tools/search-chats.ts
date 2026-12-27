@@ -24,13 +24,13 @@ export const searchChats: BuiltinTool = {
   description:
     "Das Modell kann in deinen früheren Chats nach Stichworten suchen.",
   enabledByDefault: true,
-  create: ({ store, conversationId }) => ({
+  create: ({ store, chatId }) => ({
     search_chats: defineTool({
       title: "Chats durchsuchen",
       description:
-        "Searches the user's earlier conversations by keywords and returns " +
+        "Searches the user's earlier chats by keywords and returns " +
         "the best matches with their date and text snippets. Only use it " +
-        "when the user explicitly refers to an earlier conversation, e.g. " +
+        "when the user explicitly refers to an earlier chat, e.g. " +
         '"we talked about", "last time" or "you told me". Never use it for ' +
         "new questions.",
       input: z.object({
@@ -38,7 +38,7 @@ export const searchChats: BuiltinTool = {
           .string()
           .describe("A few keywords, in the language the chats are in"),
       }),
-      run: ({ query }) => searchChatHistory(store, conversationId, query),
+      run: ({ query }) => searchChatHistory(store, chatId, query),
     }),
   }),
 }
@@ -55,25 +55,24 @@ function searchChatHistory(store: Store, excludeId: string, query: string) {
   // The list comes newest first, and the sort below keeps that order on ties.
   for (const summary of store.list()) {
     if (summary.id === excludeId) continue
-    const conversation = store.get(summary.id)
-    if (!conversation) continue
+    const chat = store.get(summary.id)
+    if (!chat) continue
 
-    const texts = conversation.messages.map((message) => ({
+    const texts = chat.messages.map((message) => ({
       role: message.role,
       text: messageText(message),
     }))
     const matched = patterns.filter(
       (pattern) =>
-        pattern.test(conversation.title) ||
-        texts.some(({ text }) => pattern.test(text))
+        pattern.test(chat.title) || texts.some(({ text }) => pattern.test(text))
     )
     if (matched.length === 0) continue
 
     results.push({
       score: matched.length,
       result: {
-        title: conversation.title,
-        date: conversation.updatedAt.slice(0, 10),
+        title: chat.title,
+        date: chat.updatedAt.slice(0, 10),
         excerpts: excerpts(texts, matched),
       },
     })

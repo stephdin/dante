@@ -14,7 +14,7 @@ import {
 
 import { ChatMenu } from "@/chats/chat-menu"
 import { daysAgoOf, groupByDate } from "@/chats/dates"
-import { useConversations, useRenameConversation } from "@/chats/queries"
+import { useChats, useRenameChat } from "@/chats/queries"
 import { SidebarResizeHandle } from "@/layout/sidebar-resize-handle"
 import {
   Sidebar,
@@ -136,14 +136,12 @@ function SidebarLink({
 }
 
 function ChatList() {
-  const { data: conversations, isPending, isError } = useConversations()
+  const { data: chats, isPending, isError } = useChats()
 
   // Only the last two weeks; older chats stay on the overview page.
-  const recent = (conversations ?? []).filter(
-    (chat) => daysAgoOf(chat.updatedAt) <= 14
-  )
+  const recent = (chats ?? []).filter((chat) => daysAgoOf(chat.updatedAt) <= 14)
 
-  if (isPending || isError || conversations.length === 0) {
+  if (isPending || isError || chats.length === 0) {
     return (
       <SidebarGroup>
         <SidebarGroupLabel>Chats</SidebarGroupLabel>
@@ -195,8 +193,8 @@ function ChatItem({ chat }: { chat: ChatSummaryResponse }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
-  const renameChat = useRenameConversation()
-  const to = `/conversation/${chat.id}`
+  const renameChat = useRenameChat()
+  const to = `/chats/${chat.id}`
 
   function rename(title: string) {
     setEditing(false)

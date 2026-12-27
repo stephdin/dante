@@ -4,7 +4,7 @@ import { messageText } from "../contract.ts"
 import { createModel } from "./model.ts"
 
 const TITLE_SYSTEM =
-  "You name chat conversations. Reply with a title of at most six words, " +
+  "You name chats. Reply with a title of at most six words, " +
   "in the language of the message. No quotes, no punctuation at the end."
 
 // Small models answer a bare question instead of naming it, so the message

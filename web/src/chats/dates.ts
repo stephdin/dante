@@ -2,7 +2,7 @@ import type { ChatSummaryResponse } from "dante-server/contract"
 
 const DAY = 24 * 60 * 60 * 1000
 
-type ConversationGroup = {
+type ChatGroup = {
   label: string
   chats: ChatSummaryResponse[]
 }
@@ -17,11 +17,9 @@ const dateFormatter = new Intl.DateTimeFormat("de-DE", {
 
 // The list arrives newest first, so consecutive runs of the same day make up
 // the groups.
-export function groupByDate(
-  conversations: ChatSummaryResponse[]
-): ConversationGroup[] {
-  const groups: ConversationGroup[] = []
-  for (const chat of conversations) {
+export function groupByDate(chats: ChatSummaryResponse[]): ChatGroup[] {
+  const groups: ChatGroup[] = []
+  for (const chat of chats) {
     const daysAgo = daysAgoOf(chat.updatedAt)
     const label = dayLabel(daysAgo, new Date(chat.updatedAt))
     const last = groups.at(-1)

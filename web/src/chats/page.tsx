@@ -5,7 +5,7 @@ import { EllipsisVerticalIcon, SearchIcon, SquarePenIcon } from "lucide-react"
 
 import { ChatMenu } from "@/chats/chat-menu"
 import { chatTimestamp, groupByDate } from "@/chats/dates"
-import { useConversations } from "@/chats/queries"
+import { useChats } from "@/chats/queries"
 import { Button } from "@/ui/button"
 import {
   Card,
@@ -32,11 +32,11 @@ const dateFormat = new Intl.DateTimeFormat("de-DE", {
 })
 
 export function ChatsPage() {
-  const { data: conversations, isPending, isError } = useConversations()
+  const { data: chats, isPending, isError } = useChats()
   const [query, setQuery] = useState("")
 
   const search = query.trim().toLowerCase()
-  const filtered = (conversations ?? []).filter((chat) =>
+  const filtered = (chats ?? []).filter((chat) =>
     chat.title.toLowerCase().includes(search)
   )
 
@@ -48,13 +48,13 @@ export function ChatsPage() {
         <div className="flex h-8 items-center gap-3">
           <h1 className="shrink-0 text-lg font-semibold">
             Chats
-            {conversations && conversations.length > 0 && (
+            {chats && chats.length > 0 && (
               <span className="ml-2 text-sm font-normal text-muted-foreground">
-                {conversations.length}
+                {chats.length}
               </span>
             )}
           </h1>
-          {conversations && conversations.length > 0 && (
+          {chats && chats.length > 0 && (
             <InputGroup className="flex-1">
               <InputGroupAddon>
                 <SearchIcon />
@@ -79,7 +79,7 @@ export function ChatsPage() {
         <p className="py-12 text-center text-sm text-muted-foreground">
           Die Chats konnten nicht geladen werden. Lade die Seite neu.
         </p>
-      ) : conversations.length === 0 ? (
+      ) : chats.length === 0 ? (
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -133,7 +133,7 @@ function ChatCard({ chat }: { chat: ChatSummaryResponse }) {
       <CardHeader>
         <CardTitle>
           <Link
-            to={`/conversation/${chat.id}`}
+            to={`/chats/${chat.id}`}
             className="after:absolute after:inset-0"
           >
             {chat.title}

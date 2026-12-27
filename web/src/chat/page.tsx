@@ -16,7 +16,7 @@ import {
 } from "@/ui/message-scroller"
 import { stopRun } from "@/lib/api"
 
-export function ConversationPage() {
+export function ChatPage() {
   // Client loaders aren't serialized, so this is the live Chat from loadChat.
   const chat = useLoaderData() as Chat<UIMessage> | undefined
   if (!chat) return <Navigate to="/new" replace />

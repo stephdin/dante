@@ -39,24 +39,24 @@ export function createChatRoutes({
 }) {
   const app = new Hono()
 
-  app.get("/conversations", (c) =>
+  app.get("/chats", (c) =>
     c.json(
-      store.list().map((conversation) => ({
-        ...conversation,
-        running: runs.isRunning(conversation.id),
+      store.list().map((chat) => ({
+        ...chat,
+        running: runs.isRunning(chat.id),
       }))
     )
   )
 
-  app.get("/conversations/:id", (c) => {
+  app.get("/chats/:id", (c) => {
     const id = c.req.param("id")
     if (!validChatId(id)) return c.json({ error: "invalid chat id" }, 400)
-    const conversation = store.get(id)
-    if (!conversation) return c.json({ error: "not found" }, 404)
-    return c.json({ ...conversation, running: runs.isRunning(id) })
+    const chat = store.get(id)
+    if (!chat) return c.json({ error: "not found" }, 404)
+    return c.json({ ...chat, running: runs.isRunning(id) })
   })
 
-  app.patch("/conversations/:id", async (c) => {
+  app.patch("/chats/:id", async (c) => {
     const id = c.req.param("id")
     if (!validChatId(id)) return c.json({ error: "invalid chat id" }, 400)
     const parsed = renameSchema.safeParse(
@@ -70,7 +70,7 @@ export function createChatRoutes({
     return c.body(null, 204)
   })
 
-  app.delete("/conversations/:id", (c) => {
+  app.delete("/chats/:id", (c) => {
     const id = c.req.param("id")
     if (!validChatId(id)) return c.json({ error: "invalid chat id" }, 400)
     runs.stop(id)
@@ -81,7 +81,7 @@ export function createChatRoutes({
 
   // ── Chat (AI SDK transport protocol) ──────────────────────────────────────
 
-  app.post("/chat", async (c) => {
+  app.post("/chats", async (c) => {
     const parsed = chatRequestSchema.safeParse(
       await c.req.json().catch(() => undefined)
     )
@@ -119,7 +119,7 @@ export function createChatRoutes({
     return createUIMessageStreamResponse({ stream: runs.subscribe(id)! })
   })
 
-  app.get("/chat/:id/stream", (c) => {
+  app.get("/chats/:id/stream", (c) => {
     const id = c.req.param("id")
     if (!validChatId(id)) return c.json({ error: "invalid chat id" }, 400)
     const stream = runs.subscribe(id)
@@ -127,7 +127,7 @@ export function createChatRoutes({
     return createUIMessageStreamResponse({ stream })
   })
 
-  app.post("/chat/:id/stop", (c) => {
+  app.post("/chats/:id/stop", (c) => {
     const id = c.req.param("id")
     if (!validChatId(id)) return c.json({ error: "invalid chat id" }, 400)
     runs.stop(id)

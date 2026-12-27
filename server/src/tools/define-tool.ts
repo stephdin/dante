@@ -5,7 +5,7 @@ import type { Store } from "../store.ts"
 
 type ToolContext = {
   store: Store
-  conversationId: string
+  chatId: string
 }
 
 export type BuiltinTool = {

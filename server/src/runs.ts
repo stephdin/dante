@@ -37,18 +37,18 @@ export function createRuns(deps: {
     for (const subscriber of run.subscribers) subscriber.enqueue(chunk)
   }
 
-  async function execute(run: Run, conversation: ChatDraft) {
+  async function execute(run: Run, chat: ChatDraft) {
     const save = ({ messages }: { messages: UIMessage[] }) => {
-      store.saveMessages(conversation.id, messages)
+      store.saveMessages(chat.id, messages)
     }
 
     let turn: Awaited<ReturnType<Agent["answer"]>> | undefined
     try {
-      turn = await agent.answer(conversation, run.abort.signal)
+      turn = await agent.answer(chat, run.abort.signal)
       const stream = toUIMessageStream({
         stream: turn.result.stream,
         tools: turn.tools,
-        originalMessages: conversation.messages,
+        originalMessages: chat.messages,
         generateMessageId: generateId,
         sendReasoning: true,
         onStepEnd: save,
@@ -57,13 +57,13 @@ export function createRuns(deps: {
       })
       for await (const chunk of stream) broadcast(run, chunk)
     } catch (error) {
-      console.error(`run ${conversation.id} failed:`, error)
+      console.error(`run ${chat.id} failed:`, error)
       broadcast(run, { type: "error", errorText: errorMessage(error) })
     } finally {
       await turn?.close()
       for (const subscriber of run.subscribers) subscriber.close()
-      active.delete(conversation.id)
-      events.publish({ type: "run-finished", chatId: conversation.id })
+      active.delete(chat.id)
+      events.publish({ type: "run-finished", chatId: chat.id })
       events.publish({ type: "chats-changed" })
     }
   }
@@ -85,21 +85,20 @@ export function createRuns(deps: {
     isRunning: (id: string) => active.has(id),
 
     /** Saves the chat and starts a run in the background. */
-    start(conversation: ChatDraft) {
-      if (active.has(conversation.id))
-        throw new Error("a run is already active")
-      store.create(conversation)
+    start(chat: ChatDraft) {
+      if (active.has(chat.id)) throw new Error("a run is already active")
+      store.create(chat)
       const run: Run = {
         abort: new AbortController(),
         chunks: [],
         subscribers: new Set(),
         done: Promise.resolve(),
       }
-      active.set(conversation.id, run)
-      run.done = execute(run, conversation)
+      active.set(chat.id, run)
+      run.done = execute(run, chat)
       // Runs alongside the answer, so the title shows up early.
-      if (conversation.messages.length === 1) void retitle(conversation)
-      events.publish({ type: "run-started", chatId: conversation.id })
+      if (chat.messages.length === 1) void retitle(chat)
+      events.publish({ type: "run-started", chatId: chat.id })
       events.publish({ type: "chats-changed" })
     },
 

@@ -5,7 +5,7 @@ import { createBrowserRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 
 import "./index.css"
-import { refetchConversations } from "@/chats/queries"
+import { refetchChats } from "@/chats/queries"
 import { ThemeProvider } from "@/layout/theme"
 import { syncAllChats, syncChatById } from "@/lib/chat"
 import { queryClient } from "@/lib/query-client"
@@ -16,12 +16,12 @@ import { TooltipProvider } from "@/ui/tooltip"
 const router = createBrowserRouter(routes)
 connectServerEvents({
   onOpen: () => {
-    refetchConversations()
+    refetchChats()
     syncAllChats()
   },
   onEvent: (event) => {
     if (event.type === "chats-changed") {
-      refetchConversations()
+      refetchChats()
       syncAllChats()
     } else {
       syncChatById(event.chatId)

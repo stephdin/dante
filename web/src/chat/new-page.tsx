@@ -30,18 +30,18 @@ function randomGreeting() {
   return options[Math.floor(Math.random() * options.length)]
 }
 
-export function NewConversationPage() {
+export function NewChatPage() {
   const navigate = useNavigate()
   const [draft, setDraft] = useState("")
   // Picked once per visit, so the greeting doesn't change while typing.
   const [title] = useState(randomGreeting)
 
-  // Start the chat right away and hand over to the conversation page; the
+  // Start the chat right away and hand over to the chat page; the
   // Chat instance (and its running stream) survives the navigation.
   function handleSubmit(text: string) {
     const id = generateId()
     void getChat(id).sendMessage({ text })
-    navigate(`/conversation/${id}`)
+    navigate(`/chats/${id}`)
   }
 
   return (

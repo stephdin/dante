@@ -16,34 +16,31 @@ async function request(path: string, init?: RequestInit) {
   return response
 }
 
-const conversationPath = (id: string) =>
-  `/conversations/${encodeURIComponent(id)}`
+const chatPath = (id: string) => `/chats/${encodeURIComponent(id)}`
 
-export async function listConversations(): Promise<ChatSummaryResponse[]> {
-  return (await request("/conversations")).json()
+export async function listChats(): Promise<ChatSummaryResponse[]> {
+  return (await request("/chats")).json()
 }
 
-export async function getConversation(
-  id: string
-): Promise<ChatResponse | undefined> {
-  const response = await request(conversationPath(id))
+export async function fetchChat(id: string): Promise<ChatResponse | undefined> {
+  const response = await request(chatPath(id))
   return response.status === 404 ? undefined : response.json()
 }
 
-export async function renameConversation(id: string, title: string) {
-  await request(conversationPath(id), {
+export async function renameChat(id: string, title: string) {
+  await request(chatPath(id), {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title }),
   })
 }
 
-export async function deleteConversation(id: string) {
-  await request(conversationPath(id), { method: "DELETE" })
+export async function deleteChat(id: string) {
+  await request(chatPath(id), { method: "DELETE" })
 }
 
 export async function stopRun(id: string) {
-  await request(`/chat/${encodeURIComponent(id)}/stop`, { method: "POST" })
+  await request(`/chats/${encodeURIComponent(id)}/stop`, { method: "POST" })
 }
 
 export async function listTools(): Promise<ToolState[]> {

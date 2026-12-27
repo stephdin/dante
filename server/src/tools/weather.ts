@@ -49,7 +49,7 @@ export const weather: BuiltinTool = {
         "official weather warnings of the Deutscher Wetterdienst (DWD). " +
         "Use it for any question about weather, temperature, rain, snow, " +
         "wind or warnings. If the user names no place and none is known " +
-        "from the conversation, ask for one instead of guessing. Times are " +
+        "from the chat, ask for one instead of guessing. Times are " +
         "local to the place. Only report what the data says.",
       input: z.object({
         location: z

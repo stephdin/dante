@@ -27,7 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu"
 import { Input } from "@/ui/input"
-import { useDeleteConversation, useRenameConversation } from "@/chats/queries"
+import { useDeleteChat, useRenameChat } from "@/chats/queries"
 
 export function ChatMenu({
   chat,
@@ -47,8 +47,8 @@ export function ChatMenu({
   exportMessages?: UIMessage[]
   onDeleted?: () => void
 }) {
-  const renameChat = useRenameConversation()
-  const deleteChat = useDeleteConversation()
+  const renameChat = useRenameChat()
+  const deleteChat = useDeleteChat()
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null)
 
   function rename(title: string) {

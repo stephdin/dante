@@ -44,10 +44,10 @@ test("health stays public, other routes require the token when configured", asyn
   assert.equal(health.status, 200)
   assert.equal(await health.text(), "ok")
 
-  const unauthorized = await app.request("/api/conversations")
+  const unauthorized = await app.request("/api/chats")
   assert.equal(unauthorized.status, 401)
 
-  const authorized = await app.request("/api/conversations", {
+  const authorized = await app.request("/api/chats", {
     headers: { Authorization: "Bearer secret" },
   })
   assert.equal(authorized.status, 200)
@@ -58,13 +58,10 @@ test("chat routes validate ids, bodies and titles", async () => {
   const { app, store } = setup()
   store.create({ id: "c1", title: "First", messages: [] })
 
-  assert.equal(
-    (await app.request("/api/conversations/not%20valid")).status,
-    400
-  )
+  assert.equal((await app.request("/api/chats/not%20valid")).status, 400)
   assert.equal(
     (
-      await app.request("/api/conversations/c1", {
+      await app.request("/api/chats/c1", {
         method: "PATCH",
         body: "{",
       })
@@ -73,7 +70,7 @@ test("chat routes validate ids, bodies and titles", async () => {
   )
   assert.equal(
     (
-      await app.request("/api/conversations/c1", {
+      await app.request("/api/chats/c1", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: "x".repeat(201) }),
@@ -83,7 +80,7 @@ test("chat routes validate ids, bodies and titles", async () => {
   )
   assert.equal(
     (
-      await app.request("/api/conversations/c1", {
+      await app.request("/api/chats/c1", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: "Renamed" }),
@@ -95,7 +92,7 @@ test("chat routes validate ids, bodies and titles", async () => {
 
   assert.equal(
     (
-      await app.request("/api/chat", {
+      await app.request("/api/chats", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: "c1", trigger: "regenerate-message" }),
@@ -105,7 +102,7 @@ test("chat routes validate ids, bodies and titles", async () => {
   )
   assert.equal(
     (
-      await app.request("/api/chat", {
+      await app.request("/api/chats", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: "c1", trigger: "submit-message" }),
@@ -113,9 +110,9 @@ test("chat routes validate ids, bodies and titles", async () => {
     ).status,
     400
   )
-  assert.equal((await app.request("/api/chat/c1/stream")).status, 204)
+  assert.equal((await app.request("/api/chats/c1/stream")).status, 204)
   assert.equal(
-    (await app.request("/api/chat/c1/stop", { method: "POST" })).status,
+    (await app.request("/api/chats/c1/stop", { method: "POST" })).status,
     204
   )
   store.close()

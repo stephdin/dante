@@ -1,53 +1,49 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 import type { ChatSummaryResponse } from "dante-server/contract"
 
-import {
-  deleteConversation,
-  listConversations,
-  renameConversation,
-} from "@/lib/api"
+import { deleteChat, listChats, renameChat } from "@/lib/api"
 import { forgetChat } from "@/lib/chat"
 import { queryClient, useOptimisticMutation } from "@/lib/query-client"
 
-export const conversationsQuery = queryOptions({
-  queryKey: ["conversations"],
-  queryFn: listConversations,
+export const chatsQuery = queryOptions({
+  queryKey: ["chats"],
+  queryFn: listChats,
 })
 
-export function useConversations() {
-  return useQuery(conversationsQuery)
+export function useChats() {
+  return useQuery(chatsQuery)
 }
 
-export function useConversationTitle(id: string | undefined) {
-  const { data } = useConversations()
-  return data?.find((conversation) => conversation.id === id)?.title
+export function useChatTitle(id: string | undefined) {
+  const { data } = useChats()
+  return data?.find((chat) => chat.id === id)?.title
 }
 
-export function refetchConversations() {
+export function refetchChats() {
   void queryClient.invalidateQueries({
-    queryKey: conversationsQuery.queryKey,
+    queryKey: chatsQuery.queryKey,
   })
 }
 
-export function useRenameConversation() {
-  const { queryKey } = conversationsQuery
+export function useRenameChat() {
+  const { queryKey } = chatsQuery
   return useOptimisticMutation<
     ChatSummaryResponse[],
     { id: string; title: string }
   >({
     queryKey,
-    mutationFn: ({ id, title }) => renameConversation(id, title),
+    mutationFn: ({ id, title }) => renameChat(id, title),
     update: (list, { id, title }) =>
       list.map((chat) => (chat.id === id ? { ...chat, title } : chat)),
   })
 }
 
-export function useDeleteConversation() {
-  const { queryKey } = conversationsQuery
+export function useDeleteChat() {
+  const { queryKey } = chatsQuery
   return useOptimisticMutation<ChatSummaryResponse[], string>({
     queryKey,
     mutationFn: async (id) => {
-      await deleteConversation(id)
+      await deleteChat(id)
       forgetChat(id)
     },
     update: (list, id) => list.filter((chat) => chat.id !== id),

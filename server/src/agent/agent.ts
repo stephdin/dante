@@ -29,17 +29,17 @@ export function createAgent({
 }) {
   return {
     answer(
-      conversation: { id: string; messages: UIMessage[] },
+      chat: { id: string; messages: UIMessage[] },
       abortSignal: AbortSignal
     ) {
       return streamAgent({
         config,
-        messages: conversation.messages,
+        messages: chat.messages,
         abortSignal,
         modelId: modelSetting(store).id,
         builtinTools: createBuiltinTools(store.toolStates(), {
           store,
-          conversationId: conversation.id,
+          chatId: chat.id,
         }),
         systemPrompt: systemPrompt(store).prompt,
       })

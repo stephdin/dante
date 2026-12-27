@@ -1,11 +1,11 @@
 import { Chat } from "@ai-sdk/react"
 import { DefaultChatTransport, type UIMessage } from "ai"
 
-import { getConversation } from "@/lib/api"
+import { fetchChat } from "@/lib/api"
 
 // The server owns the history, so only the new message goes over the wire.
 const transport = new DefaultChatTransport<UIMessage>({
-  api: "/api/chat",
+  api: "/api/chats",
   prepareSendMessagesRequest: ({ id, messages, trigger, messageId }) => ({
     body: { id, trigger, messageId, message: messages.at(-1) },
   }),
@@ -13,8 +13,8 @@ const transport = new DefaultChatTransport<UIMessage>({
 
 const MAX_CACHED_CHATS = 20
 
-// One Chat per conversation, kept while the tab lives, so that navigating
-// away and back (or from /new to /conversation/:id) keeps the messages and
+// One Chat per saved chat, kept while the tab lives, so that navigating
+// away and back (or from /new to /chats/:id) keeps the messages and
 // any running stream. Inactive chats are capped so the map cannot grow
 // forever.
 const chats = new Map<string, Chat<UIMessage>>()
@@ -65,13 +65,13 @@ export function syncAllChats() {
  */
 async function syncChat(chat: Chat<UIMessage>) {
   if (chat.status === "submitted" || chat.status === "streaming") return true
-  const conversation = await getConversation(chat.id)
-  if (!conversation) {
+  const saved = await fetchChat(chat.id)
+  if (!saved) {
     forgetChat(chat.id)
     return false
   }
-  chat.messages = conversation.messages
-  if (conversation.running) void chat.resumeStream()
+  chat.messages = saved.messages
+  if (saved.running) void chat.resumeStream()
   return true
 }
 

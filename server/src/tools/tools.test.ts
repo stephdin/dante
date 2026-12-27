@@ -16,7 +16,7 @@ test("createBuiltinTools only creates enabled tools", async () => {
   const states = new Map(
     builtinTools.map((tool) => [tool.id, tool.id === "datetime"])
   )
-  const tools = createBuiltinTools(states, { store, conversationId: "c1" })
+  const tools = createBuiltinTools(states, { store, chatId: "c1" })
   assert.ok("datetime" in tools)
   assert.ok("code_mode" in tools === false)
 

@@ -1,7 +1,7 @@
-import { Navigate, type RouteObject } from "react-router"
+import { Navigate, redirect, type RouteObject } from "react-router"
 
-import { ConversationPage } from "@/chat/page"
-import { NewConversationPage } from "@/chat/new-page"
+import { ChatPage } from "@/chat/page"
+import { NewChatPage } from "@/chat/new-page"
 import { ChatsPage } from "@/chats/page"
 import { AppLayout, type RouteHandle } from "@/layout/app-layout"
 import { loadChat } from "@/lib/chat"
@@ -14,7 +14,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <Navigate to="/new" replace /> },
       {
         path: "new",
-        element: <NewConversationPage />,
+        element: <NewChatPage />,
       },
       {
         path: "chats",
@@ -22,10 +22,15 @@ export const routes: RouteObject[] = [
         handle: { title: "Übersicht" } satisfies RouteHandle,
       },
       {
-        path: "conversation/:id",
+        path: "chats/:id",
         loader: ({ params }) => loadChat(params.id!),
-        element: <ConversationPage />,
-        handle: { menu: "conversation" } satisfies RouteHandle,
+        element: <ChatPage />,
+        handle: { menu: "chat" } satisfies RouteHandle,
+      },
+      {
+        // Keep old links working.
+        path: "conversation/:id",
+        loader: ({ params }) => redirect(`/chats/${params.id}`),
       },
       {
         path: "settings",
