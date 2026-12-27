@@ -2,9 +2,6 @@
 **/node_modules
 **/dist
 
-# Local models — large and not needed in the image
-llama.cpp
-
 # Git
 .git
 

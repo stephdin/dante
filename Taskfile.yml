@@ -22,7 +22,7 @@ tasks:
     deps: [dev:web, dev:server]
 
   dev:all:
-    desc: Also start llama.cpp alongside the web app and the server
+    desc: Also start llama.cpp from ../llama.cpp alongside the web app and the server
     deps: [dev, llama]
 
   dev:web:
@@ -36,8 +36,8 @@ tasks:
     cmd: pnpm dev
 
   llama:
-    desc: Run llama-server with the models from llama.cpp/models.ini
-    dir: llama.cpp
+    desc: Run llama-server with the models from ../llama.cpp/models.ini
+    dir: ../llama.cpp
     # .\ because cmd skips the current folder if NoDefaultCurrentDirectoryInExePath is set.
     cmd: cmd /c '.\run.bat' {{.CLI_ARGS}}
 

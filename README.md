@@ -19,7 +19,7 @@ Set `DANTE_MODEL_URL` in `server/.env`, then start the web app (Vite on :5173) a
 task dev
 ```
 
-Open http://localhost:5173 and send a message. `task dev` starts only the web app and the server; `task dev:all` also launches llama.cpp with the models from `llama.cpp/models.ini` (Windows only, via `run.bat`). `DANTE_MODEL_URL` can point at any llama.cpp server, local or remote.
+Open http://localhost:5173 and send a message. `task dev` starts only the web app and the server; `task dev:all` also launches llama.cpp from the sibling `../llama.cpp` folder with the models from `models.ini` (Windows only, via `run.bat`). `DANTE_MODEL_URL` can point at any llama.cpp server, local or remote.
 
 Without Task, run `pnpm install`, copy `server/.env.example` to `server/.env`, and start `pnpm --filter dante-web dev --host` and `pnpm --filter dante-server dev` in two terminals.
 
@@ -80,14 +80,13 @@ dante/
 │       ├── agent/         agent, model, title, system-prompt, mcp, request-log
 │       ├── tools/         index, one file per tool, cached-fetch, define-tool, plain-text
 │       └── http/          app, chats, settings, events
-├── llama.cpp/
 ├── plans/
 ├── docs/
 ├── AGENTS.md
 └── README.md
 ```
 
-`web` and `server` are pnpm workspace packages; the root `package.json` keeps only shared tooling. Tests are colocated next to their topics and run with `node:test`.
+`web` and `server` are pnpm workspace packages; the root `package.json` keeps only shared tooling. Tests are colocated next to their topics and run with `node:test`. The local llama.cpp binaries and models live outside this repository in the sibling folder `../llama.cpp`.
 
 ## Configuration
 
