@@ -8,10 +8,7 @@ import {
   validateUIMessages,
   type UIMessage,
 } from "ai"
-import {
-  builtinToolStates,
-  builtinTools,
-} from "../agent/tools/builtin-tools.ts"
+import { builtinToolStates, builtinTools } from "../tools/index.ts"
 import { messageText } from "../agent/message-text.ts"
 import {
   DEFAULT_SYSTEM_PROMPT,

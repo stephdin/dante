@@ -1,5 +1,6 @@
-import { dynamicTool, type ToolSet } from "ai"
 import { z } from "zod"
+import { createCachedFetch } from "./cached-fetch.ts"
+import { defineTool, type BuiltinTool } from "./define-tool.ts"
 
 // Two free services, neither needs a key:
 // - Open-Meteo (open-meteo.com) for place lookup and the forecast. Its
@@ -20,45 +21,59 @@ const MAX_DAYS = 7
 const DEFAULT_DAYS = 3
 const HOURS_AHEAD = 12
 
-export const weatherTools = (): ToolSet => ({
-  weather: dynamicTool({
-    title: "Wetter",
-    description:
-      "Current weather, the next 12 hours and a daily forecast for a " +
-      "place, worldwide. For places in Germany it also returns the " +
-      "official weather warnings of the Deutscher Wetterdienst (DWD). " +
-      "Use it for any question about weather, temperature, rain, snow, " +
-      "wind or warnings. If the user names no place and none is known " +
-      "from the conversation, ask for one instead of guessing. Times are " +
-      "local to the place. Only report what the data says.",
-    inputSchema: z.object({
-      location: z
-        .string()
-        .describe(
-          "Place name or postal code, optionally with region or country " +
-            'to tell places apart, e.g. "Freiburg, Baden-Württemberg" ' +
-            'or "Paris, Frankreich"'
-        ),
-      days: z
-        .number()
-        .int()
-        .min(1)
-        .max(MAX_DAYS)
-        .optional()
-        .describe(
-          `Days of daily forecast including today, defaults to ${DEFAULT_DAYS}`
-        ),
-    }),
-    execute: async (input) => {
-      const { location, days } = input as { location: string; days?: number }
-      try {
-        return await weather(location, days ?? DEFAULT_DAYS)
-      } catch (error) {
-        return { error: (error as Error).message }
-      }
-    },
-  }),
+const openMeteoApi = createCachedFetch({
+  service: "open-meteo.com",
+  requestsPerHour: MAX_REQUESTS_PER_HOUR,
 })
+
+const brightSkyApi = createCachedFetch({
+  service: "Bright Sky",
+  requestsPerHour: MAX_REQUESTS_PER_HOUR,
+})
+
+export const weather: BuiltinTool = {
+  id: "weather",
+  label: "Wetter",
+  description:
+    "Das Modell kann aktuelles Wetter und Vorhersagen für jeden Ort " +
+    "abrufen (Open-Meteo), in Deutschland auch die amtlichen " +
+    "Unwetterwarnungen des DWD (Bright Sky).",
+  // Off until chosen, since it sends requests to an outside service.
+  enabledByDefault: false,
+  create: () => ({
+    weather: defineTool({
+      title: "Wetter",
+      description:
+        "Current weather, the next 12 hours and a daily forecast for a " +
+        "place, worldwide. For places in Germany it also returns the " +
+        "official weather warnings of the Deutscher Wetterdienst (DWD). " +
+        "Use it for any question about weather, temperature, rain, snow, " +
+        "wind or warnings. If the user names no place and none is known " +
+        "from the conversation, ask for one instead of guessing. Times are " +
+        "local to the place. Only report what the data says.",
+      input: z.object({
+        location: z
+          .string()
+          .describe(
+            "Place name or postal code, optionally with region or country " +
+              'to tell places apart, e.g. "Freiburg, Baden-Württemberg" ' +
+              'or "Paris, Frankreich"'
+          ),
+        days: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_DAYS)
+          .optional()
+          .describe(
+            `Days of daily forecast including today, defaults to ${DEFAULT_DAYS}`
+          ),
+      }),
+      run: ({ location, days }, signal) =>
+        getWeather(location, days ?? DEFAULT_DAYS, signal),
+    }),
+  }),
+}
 
 // ── Place lookup ─────────────────────────────────────────────────────────
 
@@ -79,7 +94,10 @@ type Place = {
  * finds nothing. We search for the part before the comma and use the rest
  * to pick among the hits, which come sorted by population.
  */
-async function findPlace(location: string): Promise<Place> {
+async function findPlace(
+  location: string,
+  signal?: AbortSignal
+): Promise<Place> {
   const [name, ...hints] = location
     .split(",")
     .map((part) => part.trim())
@@ -92,9 +110,10 @@ async function findPlace(location: string): Promise<Place> {
     language: "de",
     format: "json",
   })
-  const data = await get<{ results?: Place[] }>(
+  const data = await openMeteoApi.getJson<{ results?: Place[] }>(
     `${GEOCODING}?${params}`,
-    GEOCODING_TTL
+    GEOCODING_TTL,
+    { signal }
   )
   const places = data.results ?? []
   if (places.length === 0) throw new Error(`no place found for "${name}"`)
@@ -152,8 +171,12 @@ type Forecast = {
   }
 }
 
-async function weather(location: string, days: number) {
-  const place = await findPlace(location)
+async function getWeather(
+  location: string,
+  days: number,
+  signal?: AbortSignal
+) {
+  const place = await findPlace(location, signal)
   const params = new URLSearchParams({
     latitude: String(place.latitude),
     longitude: String(place.longitude),
@@ -195,9 +218,11 @@ async function weather(location: string, days: number) {
   // The warnings are an extra: when Bright Sky is down, the forecast
   // still comes back.
   const [forecast, warnings] = await Promise.all([
-    get<Forecast>(`${FORECAST}?${params}`, FORECAST_TTL),
+    openMeteoApi.getJson<Forecast>(`${FORECAST}?${params}`, FORECAST_TTL, {
+      signal,
+    }),
     place.country_code === "DE"
-      ? dwdWarnings(place).catch(() => undefined)
+      ? dwdWarnings(place, signal).catch(() => undefined)
       : Promise.resolve(undefined),
   ])
   const { current, hourly, daily } = forecast
@@ -266,14 +291,15 @@ type Alert = {
   instruction_de?: string | null
 }
 
-async function dwdWarnings(place: Place) {
+async function dwdWarnings(place: Place, signal?: AbortSignal) {
   const params = new URLSearchParams({
     lat: String(place.latitude),
     lon: String(place.longitude),
   })
-  const data = await get<{ alerts?: Alert[] }>(
+  const data = await brightSkyApi.getJson<{ alerts?: Alert[] }>(
     `${ALERTS}?${params}`,
-    ALERTS_TTL
+    ALERTS_TTL,
+    { signal }
   )
   const timeZone = place.timezone ?? "Europe/Berlin"
   const local = (iso?: string | null) =>
@@ -341,38 +367,4 @@ function weekday(date: string) {
     weekday: "long",
     timeZone: "UTC",
   })
-}
-
-// ── Cache and rate limit, shared by all runs ─────────────────────────────
-
-const cache = new Map<string, { expires: number; data: unknown }>()
-const requestTimes: number[] = []
-
-async function get<T>(url: string, ttl: number): Promise<T> {
-  const now = Date.now()
-  const cached = cache.get(url)
-  if (cached && cached.expires > now) return cached.data as T
-
-  while (requestTimes.length > 0 && requestTimes[0] < now - 60 * 60 * 1000) {
-    requestTimes.shift()
-  }
-  if (requestTimes.length >= MAX_REQUESTS_PER_HOUR) {
-    throw new Error("hourly request limit for weather requests reached")
-  }
-  requestTimes.push(now)
-
-  const response = await fetch(url, {
-    headers: { "User-Agent": "Dante (private chat assistant)" },
-    signal: AbortSignal.timeout(15_000),
-  })
-  if (!response.ok) {
-    throw new Error(`${new URL(url).host}: ${response.status}`)
-  }
-  const data = (await response.json()) as T
-
-  for (const [key, entry] of cache) {
-    if (entry.expires <= now) cache.delete(key)
-  }
-  cache.set(url, { expires: now + ttl, data })
-  return data
 }

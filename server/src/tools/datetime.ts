@@ -1,15 +1,22 @@
-import { dynamicTool } from "ai"
 import { z } from "zod"
+import { defineTool, type BuiltinTool } from "./define-tool.ts"
 
-export const datetimeTool = () =>
-  dynamicTool({
-    title: "Datum & Uhrzeit",
-    description:
-      "Returns the current date, time, weekday and time zone. Use it " +
-      "whenever the answer depends on today's date or the current time.",
-    inputSchema: z.object({}),
-    execute: async () => currentDateTime(),
-  })
+export const datetime: BuiltinTool = {
+  id: "datetime",
+  label: "Datum & Uhrzeit",
+  description: "Das Modell kann das aktuelle Datum und die Uhrzeit abfragen.",
+  enabledByDefault: true,
+  create: () => ({
+    datetime: defineTool({
+      title: "Datum & Uhrzeit",
+      description:
+        "Returns the current date, time, weekday and time zone. Use it " +
+        "whenever the answer depends on today's date or the current time.",
+      input: z.object({}),
+      run: currentDateTime,
+    }),
+  }),
+}
 
 // The server's clock and time zone, which is the user's as long as Dante
 // runs on their own machine.

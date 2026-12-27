@@ -3,6 +3,21 @@ import {
   type CodeModeTool,
 } from "@ai-sdk/code-mode"
 import { experimental_toolCaller as toolCaller, type ToolSet } from "ai"
+import type { BuiltinTool } from "./define-tool.ts"
+
+/** Tool name of code mode, which runs model-written code that calls the other tools. */
+export const CODE_MODE = "code_mode"
+
+export const codeMode: BuiltinTool = {
+  id: CODE_MODE,
+  label: "Code-Modus",
+  description:
+    "Das Modell schreibt kleine Programme, um genau zu rechnen und die anderen Tools aufzurufen und ihre Ergebnisse zu verarbeiten. Sie laufen in einer abgeschotteten Sandbox.",
+  // On by default, since there is no separate calculator.
+  enabledByDefault: true,
+  // agent.ts lets it call every other tool of the run.
+  create: () => ({ [CODE_MODE]: codeModeTool() }),
+}
 
 // Small models print their result with console.log, as they would in a
 // script. The sandbox drops console output, so the model only sees null and
@@ -28,7 +43,7 @@ const SEE_DIRECT_TOOLS =
  * Code mode as the AI SDK ships it, with the return rule spelled out and a
  * hint instead of null when a program returns nothing.
  */
-export function codeModeTool() {
+function codeModeTool() {
   return toolCaller(withReturnHint(createCodeModeTool({})), {
     type: "local",
     // The AI SDK binds the run's other tools here, see agent.ts.

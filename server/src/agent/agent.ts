@@ -11,7 +11,7 @@ import {
   type UIMessage,
 } from "ai"
 import { connectMcp } from "./mcp.ts"
-import { CODE_MODE } from "./tools/builtin-tools.ts"
+import { CODE_MODE } from "../tools/code-mode.ts"
 
 // The model id is picked in the settings (see agent/model.ts); the llama.cpp
 // endpoint stays in env vars.

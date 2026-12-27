@@ -1,7 +1,7 @@
-import { dynamicTool } from "ai"
 import { z } from "zod"
-import type { ConversationStore } from "../../store/store.ts"
-import { messageText } from "../message-text.ts"
+import { messageText } from "../agent/message-text.ts"
+import type { ConversationStore } from "../store/store.ts"
+import { defineTool, type BuiltinTool } from "./define-tool.ts"
 
 const MAX_RESULTS = 5
 const MAX_EXCERPTS = 4
@@ -18,37 +18,36 @@ const STOPWORDS = new Set(
   ).split(" ")
 )
 
-export const searchChatsTool = ({
-  store,
-  conversationId,
-}: {
-  store: ConversationStore
-  conversationId: string
-}) =>
-  dynamicTool({
-    title: "Chats durchsuchen",
-    description:
-      "Searches the user's earlier conversations by keywords and returns " +
-      "the best matches with their date and text snippets. Only use it " +
-      "when the user explicitly refers to an earlier conversation, e.g. " +
-      '"we talked about", "last time" or "you told me". Never use it for ' +
-      "new questions.",
-    inputSchema: z.object({
-      query: z
-        .string()
-        .describe("A few keywords, in the language the chats are in"),
+export const searchChats: BuiltinTool = {
+  id: "search_chats",
+  label: "Chats durchsuchen",
+  description:
+    "Das Modell kann in deinen früheren Chats nach Stichworten suchen.",
+  enabledByDefault: true,
+  create: ({ store, conversationId }) => ({
+    search_chats: defineTool({
+      title: "Chats durchsuchen",
+      description:
+        "Searches the user's earlier conversations by keywords and returns " +
+        "the best matches with their date and text snippets. Only use it " +
+        "when the user explicitly refers to an earlier conversation, e.g. " +
+        '"we talked about", "last time" or "you told me". Never use it for ' +
+        "new questions.",
+      input: z.object({
+        query: z
+          .string()
+          .describe("A few keywords, in the language the chats are in"),
+      }),
+      run: ({ query }) => searchChatHistory(store, conversationId, query),
     }),
-    execute: async (input) => {
-      const { query } = input as { query: string }
-      return searchChats(store, conversationId, query)
-    },
-  })
+  }),
+}
 
 /**
  * Ranks chats by how many of the keywords they contain, newer chats first
  * on a tie. Scans every chat, which is plenty fast for one person's history.
  */
-function searchChats(
+function searchChatHistory(
   store: ConversationStore,
   excludeId: string,
   query: string
