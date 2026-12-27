@@ -3,7 +3,8 @@ import { test } from "node:test"
 import { convertToModelMessages, streamText, type UIMessage } from "ai"
 import { MockLanguageModelV4, simulateReadableStream } from "ai/test"
 import type { Agent } from "./agent/agent.ts"
-import { createEventBus, type ServerEvent } from "./events.ts"
+import type { ServerEvent } from "./contract.ts"
+import { createEventBus } from "./events.ts"
 import { createRuns } from "./runs.ts"
 import { createStore } from "./store.ts"
 
@@ -106,12 +107,7 @@ test("runs stream, save the answer and announce the run", async () => {
   assert.equal(runs.isRunning("c1"), false)
   assert.deepEqual(
     seen.map((event) => event.type),
-    [
-      "run-started",
-      "conversations-changed",
-      "run-finished",
-      "conversations-changed",
-    ]
+    ["run-started", "chats-changed", "run-finished", "chats-changed"]
   )
 
   const saved = store.get("c1")

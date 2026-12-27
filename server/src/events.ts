@@ -1,7 +1,4 @@
-export type ServerEvent =
-  | { type: "conversations-changed" }
-  | { type: "run-started"; conversationId: string }
-  | { type: "run-finished"; conversationId: string }
+import type { ServerEvent } from "./contract.ts"
 
 export type EventBus = ReturnType<typeof createEventBus>
 

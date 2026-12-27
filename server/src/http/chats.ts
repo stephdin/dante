@@ -5,7 +5,8 @@ import {
   type UIMessage,
 } from "ai"
 import { z } from "zod"
-import { MAX_TITLE_LENGTH, titleFrom } from "../agent/title.ts"
+import { titleFrom } from "../agent/title.ts"
+import { MAX_TITLE_LENGTH } from "../contract.ts"
 import type { EventBus } from "../events.ts"
 import type { Runs } from "../runs.ts"
 import type { Store } from "../store.ts"
@@ -65,7 +66,7 @@ export function createChatRoutes({
     if (!store.rename(id, parsed.data.title)) {
       return c.json({ error: "not found" }, 404)
     }
-    events.publish({ type: "conversations-changed" })
+    events.publish({ type: "chats-changed" })
     return c.body(null, 204)
   })
 
@@ -74,7 +75,7 @@ export function createChatRoutes({
     if (!validChatId(id)) return c.json({ error: "invalid chat id" }, 400)
     runs.stop(id)
     if (!store.delete(id)) return c.json({ error: "not found" }, 404)
-    events.publish({ type: "conversations-changed" })
+    events.publish({ type: "chats-changed" })
     return c.body(null, 204)
   })
 

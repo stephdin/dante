@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router"
 import type { Chat } from "@ai-sdk/react"
 import type { UIMessage } from "ai"
+import { messageText } from "dante-server/contract"
 import {
   DownloadIcon,
   EllipsisVerticalIcon,
@@ -28,7 +29,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
-import { getMessageText } from "@/lib/chat"
 import {
   useConversationTitle,
   useDeleteConversation,
@@ -144,7 +144,7 @@ function downloadMarkdown(title: string, messages: UIMessage[]) {
   const body = messages
     .map((message) => {
       const author = message.role === "user" ? "Du" : "Assistent"
-      return `**${author}:**\n\n${getMessageText(message)}`
+      return `**${author}:**\n\n${messageText(message)}`
     })
     .join("\n\n---\n\n")
   const markdown = `# ${title || "Unterhaltung"}\n\n${body}\n`

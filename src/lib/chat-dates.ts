@@ -1,10 +1,10 @@
-import type { ConversationSummary } from "@/lib/api"
+import type { ChatSummaryResponse } from "dante-server/contract"
 
 const DAY = 24 * 60 * 60 * 1000
 
 export type ConversationGroup = {
   label: string
-  chats: ConversationSummary[]
+  chats: ChatSummaryResponse[]
 }
 
 const weekdayFormatter = new Intl.DateTimeFormat("de-DE", { weekday: "long" })
@@ -18,7 +18,7 @@ const dateFormatter = new Intl.DateTimeFormat("de-DE", {
 // The list arrives newest first, so consecutive runs of the same day make up
 // the groups.
 export function groupByDate(
-  conversations: ConversationSummary[]
+  conversations: ChatSummaryResponse[]
 ): ConversationGroup[] {
   const groups: ConversationGroup[] = []
   for (const chat of conversations) {

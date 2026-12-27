@@ -1,20 +1,11 @@
-import type { UIMessage } from "ai"
-
-// These types mirror the server's responses and events (see server/src).
-
-export type ConversationSummary = {
-  id: string
-  title: string
-  updatedAt: string
-  running: boolean
-}
-
-export type Conversation = ConversationSummary & { messages: UIMessage[] }
-
-export type ServerEvent =
-  | { type: "conversations-changed" }
-  | { type: "run-started"; conversationId: string }
-  | { type: "run-finished"; conversationId: string }
+import type {
+  ChatResponse,
+  ChatSummaryResponse,
+  ModelInfo,
+  ModelSetting,
+  SystemPrompt,
+  ToolState,
+} from "dante-server/contract"
 
 // Throws on errors, except for a 404, which callers handle as "not found".
 async function request(path: string, init?: RequestInit) {
@@ -28,13 +19,13 @@ async function request(path: string, init?: RequestInit) {
 const conversationPath = (id: string) =>
   `/conversations/${encodeURIComponent(id)}`
 
-export async function listConversations(): Promise<ConversationSummary[]> {
+export async function listConversations(): Promise<ChatSummaryResponse[]> {
   return (await request("/conversations")).json()
 }
 
 export async function getConversation(
   id: string
-): Promise<Conversation | undefined> {
+): Promise<ChatResponse | undefined> {
   const response = await request(conversationPath(id))
   return response.status === 404 ? undefined : response.json()
 }
@@ -55,14 +46,7 @@ export async function stopRun(id: string) {
   await request(`/chat/${encodeURIComponent(id)}/stop`, { method: "POST" })
 }
 
-export type BuiltinTool = {
-  id: string
-  label: string
-  description: string
-  enabled: boolean
-}
-
-export async function listTools(): Promise<BuiltinTool[]> {
+export async function listTools(): Promise<ToolState[]> {
   return (await request("/tools")).json()
 }
 
@@ -72,13 +56,6 @@ export async function setToolEnabled(id: string, enabled: boolean) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ enabled }),
   })
-}
-
-export type SystemPrompt = {
-  prompt: string
-  /** True while the user never changed it, so it follows the default. */
-  isDefault: boolean
-  defaultPrompt: string
 }
 
 const systemPromptPath = "/settings/system-prompt"
@@ -100,22 +77,8 @@ export async function resetSystemPrompt(): Promise<SystemPrompt> {
   return (await request(systemPromptPath, { method: "DELETE" })).json()
 }
 
-export type ModelInfo = {
-  id: string
-  /** Friendly name, e.g. llama.cpp sends aliases. Empty when there is none. */
-  name: string
-  /** Configured context window in tokens, null when the endpoint does not say. */
-  contextLength: number | null
-  /** Whether the model accepts images. */
-  vision: boolean
-}
-
 export async function listModels(): Promise<ModelInfo[]> {
   return (await request("/models")).json()
-}
-
-export type ModelSetting = {
-  id: string
 }
 
 const modelPath = "/settings/model"

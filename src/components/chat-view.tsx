@@ -1,6 +1,7 @@
 import { useRef, useState } from "react"
 import { useChat, type Chat } from "@ai-sdk/react"
 import type { UIMessage } from "ai"
+import { messageText } from "dante-server/contract"
 
 import { Markdown } from "@/components/markdown"
 import { AssistantActions, UserActions } from "@/components/message-actions"
@@ -18,7 +19,6 @@ import {
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
 import { stopRun } from "@/lib/api"
-import { getMessageText } from "@/lib/chat"
 
 export function ChatView({ chat }: { chat: Chat<UIMessage> }) {
   const { messages, sendMessage, regenerate, stop, status, error } = useChat({
@@ -136,7 +136,7 @@ function UserMessage({
   message: UIMessage
   onEdit: (text: string) => void
 }) {
-  const text = getMessageText(message)
+  const text = messageText(message)
 
   return (
     <Message align="end">
@@ -159,7 +159,7 @@ function AssistantMessage({
   streaming: boolean
   onRetry?: () => void
 }) {
-  const text = getMessageText(message)
+  const text = messageText(message)
   return (
     <Message>
       <MessageContent>

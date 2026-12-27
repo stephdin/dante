@@ -3,10 +3,8 @@ import {
   type CodeModeTool,
 } from "@ai-sdk/code-mode"
 import { experimental_toolCaller as toolCaller, type ToolSet } from "ai"
+import { CODE_MODE } from "../contract.ts"
 import type { BuiltinTool } from "./define-tool.ts"
-
-/** Tool name of code mode, which runs model-written code that calls the other tools. */
-export const CODE_MODE = "code_mode"
 
 export const codeMode: BuiltinTool = {
   id: CODE_MODE,

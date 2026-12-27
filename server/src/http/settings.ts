@@ -3,12 +3,12 @@ import { z } from "zod"
 import { listModels, modelSetting, setModelSetting } from "../agent/model.ts"
 import {
   DEFAULT_SYSTEM_PROMPT,
-  MAX_SYSTEM_PROMPT_LENGTH,
   resetSystemPrompt,
   setSystemPrompt,
   systemPrompt,
 } from "../agent/system-prompt.ts"
 import type { Config } from "../config.ts"
+import { MAX_SYSTEM_PROMPT_LENGTH } from "../contract.ts"
 import type { Store } from "../store.ts"
 import { builtinToolStates, builtinTools } from "../tools/index.ts"
 

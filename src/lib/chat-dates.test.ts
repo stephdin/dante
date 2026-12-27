@@ -1,10 +1,10 @@
 /// <reference types="node" />
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { ConversationSummary } from "./api.ts"
+import type { ChatSummaryResponse } from "dante-server/contract"
 import { chatTimestamp, daysAgoOf, groupByDate } from "./chat-dates.ts"
 
-const chat = (id: string, date: Date): ConversationSummary => ({
+const chat = (id: string, date: Date): ChatSummaryResponse => ({
   id,
   title: id,
   updatedAt: date.toISOString(),

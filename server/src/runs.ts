@@ -5,10 +5,10 @@ import {
   type UIMessageChunk,
 } from "ai"
 import type { Agent } from "./agent/agent.ts"
-import { messageText } from "./agent/message-text.ts"
+import { messageText, type ChatDraft } from "./contract.ts"
 import { errorMessage } from "./error-message.ts"
 import type { EventBus } from "./events.ts"
-import type { Conversation, Store } from "./store.ts"
+import type { Store } from "./store.ts"
 
 type Run = {
   abort: AbortController
@@ -37,10 +37,7 @@ export function createRuns(deps: {
     for (const subscriber of run.subscribers) subscriber.enqueue(chunk)
   }
 
-  async function execute(
-    run: Run,
-    conversation: Omit<Conversation, "updatedAt">
-  ) {
+  async function execute(run: Run, conversation: ChatDraft) {
     const save = ({ messages }: { messages: UIMessage[] }) => {
       store.saveMessages(conversation.id, messages)
     }
@@ -66,21 +63,17 @@ export function createRuns(deps: {
       await turn?.close()
       for (const subscriber of run.subscribers) subscriber.close()
       active.delete(conversation.id)
-      events.publish({ type: "run-finished", conversationId: conversation.id })
-      events.publish({ type: "conversations-changed" })
+      events.publish({ type: "run-finished", chatId: conversation.id })
+      events.publish({ type: "chats-changed" })
     }
   }
 
   /** Replaces the placeholder title with a summary of the first prompt. */
-  async function retitle({
-    id,
-    title: placeholder,
-    messages,
-  }: Omit<Conversation, "updatedAt">) {
+  async function retitle({ id, title: placeholder, messages }: ChatDraft) {
     try {
       const title = await agent.title(messageText(messages[0]))
       if (title && store.replaceTitle(id, placeholder, title)) {
-        events.publish({ type: "conversations-changed" })
+        events.publish({ type: "chats-changed" })
       }
     } catch (error) {
       // Also lands here if the store was closed on shutdown in the meantime.
@@ -92,7 +85,7 @@ export function createRuns(deps: {
     isRunning: (id: string) => active.has(id),
 
     /** Saves the chat and starts a run in the background. */
-    start(conversation: Omit<Conversation, "updatedAt">) {
+    start(conversation: ChatDraft) {
       if (active.has(conversation.id))
         throw new Error("a run is already active")
       store.create(conversation)
@@ -106,8 +99,8 @@ export function createRuns(deps: {
       run.done = execute(run, conversation)
       // Runs alongside the answer, so the title shows up early.
       if (conversation.messages.length === 1) void retitle(conversation)
-      events.publish({ type: "run-started", conversationId: conversation.id })
-      events.publish({ type: "conversations-changed" })
+      events.publish({ type: "run-started", chatId: conversation.id })
+      events.publish({ type: "chats-changed" })
     },
 
     /** Replays the active run from the start, then follows it live. */

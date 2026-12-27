@@ -49,8 +49,8 @@ import {
 } from "@/components/ui/input-group"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import type { ChatSummaryResponse } from "dante-server/contract"
 import { chatTimestamp, groupByDate } from "@/lib/chat-dates"
-import type { ConversationSummary } from "@/lib/api"
 import {
   useConversations,
   useDeleteConversation,
@@ -158,7 +158,7 @@ function LoadingList() {
   )
 }
 
-function ChatCard({ chat }: { chat: ConversationSummary }) {
+function ChatCard({ chat }: { chat: ChatSummaryResponse }) {
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null)
   const renameChat = useRenameConversation()
   const deleteChat = useDeleteConversation()

@@ -1,14 +1,11 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
 import type { LanguageModel } from "ai"
 import type { Config } from "../config.ts"
+import type { ModelInfo, ModelSetting } from "../contract.ts"
 import type { Store } from "../store.ts"
 import { loggingFetch } from "./request-log.ts"
 
 const MODEL_KEY = "model"
-
-export type ModelSetting = {
-  id: string
-}
 
 export function modelSetting(store: Store): ModelSetting {
   return { id: store.setting(MODEL_KEY) ?? "" }
@@ -30,16 +27,6 @@ export function createModel(config: Config, modelId: string): LanguageModel {
     apiKey: config.modelApiKey,
     fetch: config.logPrompts ? loggingFetch : undefined,
   })(modelId)
-}
-
-export type ModelInfo = {
-  id: string
-  /** Friendly name, e.g. llama.cpp sends aliases. Empty when there is none. */
-  name: string
-  /** Configured context window in tokens, null when the endpoint does not say. */
-  contextLength: number | null
-  /** Whether the model accepts images. */
-  vision: boolean
 }
 
 /**

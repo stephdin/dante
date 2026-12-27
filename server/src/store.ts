@@ -1,14 +1,6 @@
 import { DatabaseSync } from "node:sqlite"
 import type { UIMessage } from "ai"
-
-export type Conversation = {
-  id: string
-  title: string
-  messages: UIMessage[]
-  updatedAt: string
-}
-
-export type ConversationSummary = Omit<Conversation, "messages">
+import type { Chat, ChatDraft, ChatSummary } from "./contract.ts"
 
 type Row = { id: string; title: string; messages: string; updated_at: string }
 
@@ -73,7 +65,7 @@ export function createStore(path: string) {
   const deleteSettingQuery = db.prepare("DELETE FROM settings WHERE key = ?")
 
   return {
-    list: (): ConversationSummary[] =>
+    list: (): ChatSummary[] =>
       (
         listQuery.all() as {
           id: string
@@ -85,7 +77,7 @@ export function createStore(path: string) {
         title: row.title,
         updatedAt: row.updated_at,
       })),
-    get: (id: string): Conversation | undefined => {
+    get: (id: string): Chat | undefined => {
       const row = getQuery.get(id) as Row | undefined
       if (!row) return undefined
       return {
@@ -96,15 +88,7 @@ export function createStore(path: string) {
       }
     },
     /** Inserts a new chat, or updates its messages if it already exists. */
-    create: ({
-      id,
-      title,
-      messages,
-    }: {
-      id: string
-      title: string
-      messages: UIMessage[]
-    }) => {
+    create: ({ id, title, messages }: ChatDraft) => {
       createQuery.run(
         id,
         title,

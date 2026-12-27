@@ -1,10 +1,7 @@
 import { generateText, type UIMessage } from "ai"
 import type { Config } from "../config.ts"
-import { messageText } from "./message-text.ts"
+import { messageText } from "../contract.ts"
 import { createModel } from "./model.ts"
-
-/** Longest title accepted from the user; generated titles stay well below. */
-export const MAX_TITLE_LENGTH = 200
 
 const TITLE_SYSTEM =
   "You name chat conversations. Reply with a title of at most six words, " +

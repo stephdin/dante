@@ -1,11 +1,10 @@
 import { queryOptions, useMutation, useQuery } from "@tanstack/react-query"
+import type { ChatSummaryResponse, ServerEvent } from "dante-server/contract"
 
 import {
   deleteConversation,
   listConversations,
   renameConversation,
-  type ConversationSummary,
-  type ServerEvent,
 } from "@/lib/api"
 import { forgetChat, syncAllChats, syncChatById } from "@/lib/chat"
 import { queryClient } from "@/lib/query-client"
@@ -29,9 +28,9 @@ export function useConversationTitle(id: string | undefined) {
 function useListMutation<TVariables>(
   mutationFn: (variables: TVariables) => Promise<void>,
   update: (
-    list: ConversationSummary[],
+    list: ChatSummaryResponse[],
     variables: TVariables
-  ) => ConversationSummary[]
+  ) => ChatSummaryResponse[]
 ) {
   const { queryKey } = conversationsQuery
   return useMutation({
@@ -88,10 +87,10 @@ export function connectServerEvents() {
 
   source.addEventListener("message", (message: MessageEvent<string>) => {
     const event = JSON.parse(message.data) as ServerEvent
-    if (event.type === "conversations-changed") {
+    if (event.type === "chats-changed") {
       refetchConversations()
     } else {
-      syncChatById(event.conversationId)
+      syncChatById(event.chatId)
     }
   })
 }

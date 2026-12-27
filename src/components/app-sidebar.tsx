@@ -50,9 +50,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import type { ChatSummaryResponse } from "dante-server/contract"
 import { useScrollEdges } from "@/hooks/use-scroll-edges"
 import { daysAgoOf, groupByDate } from "@/lib/chat-dates"
-import type { ConversationSummary } from "@/lib/api"
 import {
   useConversations,
   useDeleteConversation,
@@ -215,7 +215,7 @@ function ChatList() {
   ))
 }
 
-function ChatItem({ chat }: { chat: ConversationSummary }) {
+function ChatItem({ chat }: { chat: ChatSummaryResponse }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)

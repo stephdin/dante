@@ -64,9 +64,3 @@ async function syncChat(chat: Chat<UIMessage>) {
   if (conversation.running) void chat.resumeStream()
   return true
 }
-
-export function getMessageText(message: UIMessage) {
-  return message.parts
-    .flatMap((part) => (part.type === "text" ? [part.text] : []))
-    .join("")
-}

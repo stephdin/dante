@@ -8,8 +8,8 @@ import {
   type UIMessage,
 } from "ai"
 import type { Config } from "../config.ts"
+import { CODE_MODE } from "../contract.ts"
 import type { Store } from "../store.ts"
-import { CODE_MODE } from "../tools/code-mode.ts"
 import { createBuiltinTools } from "../tools/index.ts"
 import { connectMcp } from "./mcp.ts"
 import { createModel, modelSetting } from "./model.ts"

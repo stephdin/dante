@@ -2,9 +2,6 @@ import type { Store } from "../store.ts"
 
 const KEY = "system_prompt"
 
-/** Longer prompts crowd the context window of small local models. */
-export const MAX_SYSTEM_PROMPT_LENGTH = 20_000
-
 // Written for small models: short imperative lines, one rule each, in
 // English, since that is what they follow best. No tool names, since the
 // tools depend on the settings.

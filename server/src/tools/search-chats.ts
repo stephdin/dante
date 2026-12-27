@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { messageText } from "../agent/message-text.ts"
+import { messageText } from "../contract.ts"
 import type { Store } from "../store.ts"
 import { defineTool, type BuiltinTool } from "./define-tool.ts"
 

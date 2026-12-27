@@ -1,4 +1,8 @@
 import { useState } from "react"
+import {
+  MAX_SYSTEM_PROMPT_LENGTH,
+  type SystemPrompt,
+} from "dante-server/contract"
 import { EyeIcon } from "lucide-react"
 
 import { useTheme } from "@/components/theme-provider"
@@ -13,7 +17,6 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
-import type { SystemPrompt } from "@/lib/api"
 import { useModels, useModel, useSaveModel } from "@/lib/model"
 import {
   useResetSystemPrompt,
@@ -250,8 +253,7 @@ function SystemPromptEditor({ saved }: { saved: SystemPrompt }) {
         onChange={(event) => setDraft(event.target.value)}
         className="max-h-96 min-h-40 font-mono text-xs md:text-xs"
         spellCheck={false}
-        // The server's limit, see server/src/agent/system-prompt.ts.
-        maxLength={20_000}
+        maxLength={MAX_SYSTEM_PROMPT_LENGTH}
         aria-label="System-Prompt"
       />
       <div className="flex flex-wrap items-center gap-2">
