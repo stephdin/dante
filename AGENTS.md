@@ -14,7 +14,7 @@ when changing it.
    drawer for everything else.
 4. **Read top to bottom.** The export comes first, its helpers follow in the
    order they are used.
-5. **Arrows point one way.** Imports follow the diagram in `README.md`, never
+5. **Arrows point one way.** Imports follow the diagram in `docs/architecture.md`, never
    up.
 6. **Comments say why.** If a file needs `── section ──` banners, it wants to
    be several files.
